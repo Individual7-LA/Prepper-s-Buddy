@@ -1,0 +1,17 @@
+# AI models are big, the app downloads them on first run
+*.gguf
+*.part
+
+# llama.cpp programs the app downloads into app/bin
+app/bin/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# made by the Windows launcher
+.shortcut-made
+
+# the download zip is built with build/make_zip.py
+preppers-buddy-kit.zip

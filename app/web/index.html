@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2418">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Prepper's Buddy</title>
+<style>
+:root{--bg:#12170f;--panel:#1b2418;--line:#2e3a28;--text:#e8eadf;--muted:#9aa58d;--acc:#e0a43a;--ok:#8fc16b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#app{max-width:760px;margin:0 auto;display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+header img{width:30px;height:30px}
+header h1{font-size:18px;margin:0;flex:1}
+select,button{font:inherit;color:var(--text);background:#232e1f;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+#chat{flex:1;overflow-y:auto;padding:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chips button{border-radius:999px;padding:7px 12px;font-size:14px}
+.q{background:#2a3624;border-radius:14px 14px 4px 14px;padding:10px 13px;margin:12px 0 8px auto;max-width:85%;width:fit-content}
+.a{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:12px 14px;margin-bottom:6px;white-space:pre-wrap}
+.card{border-left:3px solid var(--acc);background:#211f14;border-radius:8px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;font-size:15px}
+.card b{color:var(--acc)}
+.meta{color:var(--muted);font-size:12.5px;margin:2px 0 4px}
+details{margin:4px 0 10px;color:var(--muted);font-size:14px}
+details div{border-top:1px solid var(--line);padding:8px 0;white-space:pre-wrap}
+.cursor::after{content:"▍";animation:b 1s steps(1) infinite;color:var(--acc)}
+@keyframes b{50%{opacity:0}}
+form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+textarea{flex:1;resize:none;font:inherit;color:var(--text);background:#10140d;border:1px solid var(--line);border-radius:12px;padding:10px;height:48px}
+#send{background:var(--acc);color:#1a1405;border:none;font-weight:700;padding:0 18px;border-radius:12px}
+.hello{color:var(--muted)}
+.hello h2{color:var(--text);margin:8px 0 2px;font-size:20px}
+label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px}
+#setup{position:fixed;inset:0;background:rgba(8,10,6,.86);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px;z-index:9}
+#setup.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:560px;width:100%;padding:18px 18px 14px;margin:auto 0}
+.box h2{margin:0 0 6px;font-size:22px}
+.box ol{padding-left:20px;margin:8px 0 14px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row .t{flex:1}.row .t small{display:block;color:var(--muted)}
+.row .ok{color:var(--ok);font-weight:700}
+.row button{white-space:nowrap}
+.pb{height:6px;background:#10140d;border-radius:4px;overflow:hidden;margin-top:6px}.pb i{display:block;height:100%;background:var(--acc);width:0}
+.err{color:#ff8a6a;font-size:13px}
+#go{width:100%;margin-top:12px;background:var(--acc);color:#1a1405;border:none;font-weight:700;padding:12px;border-radius:12px}
+</style>
+</head>
+<body>
+<div id="setup"><div class="box">
+  <h2>Welcome to Prepper's Buddy</h2>
+  <div class="hello">How to use it:</div>
+  <ol>
+   <li>Type what's going on, like "My car is out of gas and the power is out. How do I get to town?", or tap a ready-made question.</li>
+   <li>The matching field guide page shows up right away. Then the AI writes steps for your exact situation.</li>
+   <li>Pick Fast or Smart AI in the top bar. Tap ? any time to come back here.</li>
+  </ol>
+  <div class="hello">One-time setup (needs internet once, then it all works offline):</div>
+  <div id="rows"></div>
+  <button id="go">Start asking</button>
+</div></div>
+<div id="app">
+<header>
+  <img src="icon.svg" alt="">
+  <h1>Prepper's Buddy</h1>
+  <select id="model" title="Model"></select>
+  <button id="help" title="Setup and help">?</button>
+  <button id="quit" title="Close the app">✕</button>
+</header>
+<div id="chat">
+  <div class="hello">
+    <h2>What's going on?</h2>
+    Ask anything. You get the field guide right away, then a step-by-step answer. Works with no internet.
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+<form id="f">
+  <textarea id="q" placeholder="e.g. My car is out of gas and the power is out. How do I get to town?"></textarea>
+  <button id="send">Ask</button>
+</form>
+</div>
+<script>
+// ---------- little helpers
+
+const $ = selector => document.querySelector(selector);
+const chat = $("#chat");
+
+function escapeHtml(text) {
+  return text.replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+}
+
+// Make a <div> with a class (and optional text) and add it to the chat.
+function addDiv(className, text, parent = chat) {
+  const div = document.createElement("div");
+  div.className = className;
+  if (text) div.textContent = text;
+  parent.appendChild(div);
+  return div;
+}
+
+function scrollToBottom() {
+  chat.scrollTop = chat.scrollHeight;
+}
+
+
+// ---------- quick question buttons
+
+const quickQuestions = [
+  "How do I make water safe to drink?",
+  "Power is out. What do I do first?",
+  "How do I get to town with no gas?",
+  "How do I avoid raiders?",
+  "How do I stop heavy bleeding?",
+  "How do I stay warm with no heat?",
+  "How do I signal for help?",
+  "What goes in a bug-out bag?",
+];
+
+for (const question of quickQuestions) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = question;
+  button.onclick = () => ask(question);
+  $("#chips").appendChild(button);
+}
+
+
+// ---------- the model picker
+
+function friendlyModelName(fileName) {
+  if (/0\.5b|0\.6b/i.test(fileName)) return "Fast";
+  if (/1\.5b|1b|1\.7b/i.test(fileName)) return "Smart";
+  return fileName.replace(".gguf", "");
+}
+
+function loadModels() {
+  fetch("api/info")
+    .then(response => response.json())
+    .then(info => {
+      const picker = $("#model");
+      picker.innerHTML = "";
+
+      for (const fileName of info.models) {
+        const option = new Option(friendlyModelName(fileName) + " AI", fileName);
+        if (fileName === info.default) option.selected = true;
+        picker.add(option);
+      }
+
+      picker.add(new Option("Guide only (instant)", ""));
+      if (!info.models.length) picker.value = "";
+    })
+    .catch(() => {});
+}
+
+loadModels();
+
+
+// ---------- welcome + setup screen
+
+const setupScreen = $("#setup");
+const setupRows = $("#rows");
+
+const SETUP_ITEMS = [
+  // [key, name, description]
+  ["engine", "AI engine", "Runs the AI on this device"],
+  ["fast", "Fast AI model", "0.5 GB. Best for phones and slow PCs"],
+  ["smart", "Smart AI model", "1.1 GB. Better answers, a bit slower"],
+];
+
+let pollTimer = null;
+
+function drawSetup(status) {
+  let html = "";
+
+  for (const [key, name, description] of SETUP_ITEMS) {
+    const isReady = key === "engine" ? !!status.engine : status.models[key];
+    const job = status.jobs[key] || {};
+    const isRunning = job.state === "running";
+
+    let rightSide;
+    if (isReady) {
+      rightSide = '<span class="ok">Ready</span>';
+    } else if (isRunning) {
+      rightSide = "<span>" + (job.pct || 0) + "%</span>";
+    } else {
+      rightSide = '<button data-k="' + key + '">' + (key === "engine" ? "Install" : "Download") + "</button>";
+    }
+
+    let progress = "";
+    if (isRunning) {
+      progress = '<div class="pb"><i style="width:' + (job.pct || 0) + '%"></i></div>'
+               + "<small>" + escapeHtml(job.msg || "") + "</small>";
+    }
+
+    let error = "";
+    if (job.state === "error" && !isReady) {
+      error = '<div class="err">' + escapeHtml(job.msg || "") + " Tap to try again.</div>";
+    }
+
+    html += '<div class="row"><div class="t">' + name + "<small>" + description + "</small>"
+          + progress + error + "</div>" + rightSide + "</div>";
+  }
+
+  html += '<div class="row"><div class="t">Python<small>' + escapeHtml(status.python)
+        + '</small></div><span class="ok">Ready</span></div>';
+
+  setupRows.innerHTML = html;
+
+  const allSetUp = status.engine && status.any_model;
+  $("#go").textContent = allSetUp ? "Start asking" : "Start asking (guide only until setup is done)";
+
+  // While something downloads, check on it every second.
+  const somethingRunning = Object.values(status.jobs).some(job => job.state === "running");
+  if (somethingRunning && !pollTimer) {
+    pollTimer = setInterval(checkSetup, 1000);
+  }
+  if (!somethingRunning && pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+    loadModels();
+  }
+}
+
+// forceOpen: true = always show the screen, undefined = show it only on the
+// first visit or when something still needs setting up.
+function checkSetup(forceOpen) {
+  return fetch("api/setup")
+    .then(response => response.json())
+    .then(status => {
+      drawSetup(status);
+
+      let seenBefore = false;
+      try { seenBefore = localStorage.getItem("buddy_seen") === "1"; } catch (e) {}
+
+      const needsSetup = !status.engine || !status.any_model;
+      if (forceOpen === true || (forceOpen === undefined && (!seenBefore || needsSetup))) {
+        setupScreen.classList.add("on");
+      }
+    })
+    .catch(() => {});
+}
+
+setupRows.addEventListener("click", event => {
+  const button = event.target.closest("button[data-k]");
+  if (!button) return;
+
+  button.disabled = true;
+  fetch("api/setup/" + button.dataset.k, { method: "POST" })
+    .then(response => response.json())
+    .then(drawSetup);
+});
+
+$("#go").onclick = () => {
+  setupScreen.classList.remove("on");
+  try { localStorage.setItem("buddy_seen", "1"); } catch (e) {}
+};
+
+$("#help").onclick = () => checkSetup(true);
+
+checkSetup();
+
+
+// ---------- quit button and the question box
+
+$("#quit").onclick = () => {
+  if (confirm("Close Prepper's Buddy?")) {
+    fetch("api/quit");
+    setTimeout(() => window.close(), 300);
+  }
+};
+
+// Enter sends, Shift+Enter makes a new line.
+$("#q").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    $("#f").requestSubmit();
+  }
+});
+
+$("#f").onsubmit = event => {
+  event.preventDefault();
+  const question = $("#q").value.trim();
+  if (question) {
+    $("#q").value = "";
+    ask(question);
+  }
+};
+
+
+// ---------- asking a question
+
+function sourceLabel(source) {
+  return source.s === "note" ? "Field guide: " : "Wikipedia: ";
+}
+
+let busy = false;
+
+async function ask(question) {
+  if (busy) return;
+  busy = true;
+
+  addDiv("q", question);
+
+  const model = $("#model").value;         // "" means guide only
+  const guideBox = addDiv("");
+  const answerBox = addDiv("a cursor");
+  const timingLine = addDiv("meta");
+  const sourcesList = document.createElement("details");
+  chat.appendChild(sourcesList);
+
+  if (model) {
+    answerBox.textContent = "Thinking…";
+  } else {
+    answerBox.remove();
+  }
+  scrollToBottom();
+
+  let answerText = "";
+  let gotFirstWord = false;
+
+  try {
+    const response = await fetch("api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ q: question, model, searchOnly: !model }),
+    });
+
+    // The server streams back events separated by a blank line:
+    //   event: sources / tok / done
+    //   data: {...}
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+
+      let end;
+      while ((end = buffer.indexOf("\n\n")) >= 0) {
+        const rawEvent = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+
+        const kind = rawEvent.match(/^event: (\w+)/)[1];
+        const data = JSON.parse(rawEvent.slice(rawEvent.indexOf("data: ") + 6));
+
+        if (kind === "sources") {
+          // Show the best field guide page right away, before the AI answers.
+          const fieldNotes = data.filter(source => source.s === "note");
+          const best = fieldNotes[0] || data[0];
+
+          if (best) {
+            let text = best.x;
+            if (model) {
+              text = best.x.slice(0, 600) + (best.x.length > 600 ? "…" : "");
+            }
+            const card = addDiv("card", "", guideBox);
+            card.innerHTML = "<b>" + escapeHtml(sourceLabel(best)) + escapeHtml(best.t) + "</b>\n" + escapeHtml(text);
+          }
+
+          sourcesList.innerHTML = "<summary>Sources (" + data.length + ")</summary>"
+            + data.map(source =>
+                "<div><b>" + escapeHtml(sourceLabel(source) + source.t) + "</b>\n" + escapeHtml(source.x) + "</div>"
+              ).join("");
+
+        } else if (kind === "tok") {
+          if (!gotFirstWord) {
+            answerBox.textContent = "";
+            gotFirstWord = true;
+          }
+          answerText += data;
+          answerBox.textContent = answerText;
+          scrollToBottom();
+
+        } else if (kind === "done") {
+          answerBox.classList.remove("cursor");
+
+          if (data.mode === "search") {
+            timingLine.textContent = "Instant answer from the guide (" + data.ms + " ms)" + (data.note ? " · " + data.note : "");
+          } else {
+            timingLine.textContent = "Answered in " + (data.ms / 1000).toFixed(1) + "s"
+              + " · first words after " + (data.first_ms / 1000).toFixed(1) + "s";
+          }
+        }
+      }
+    }
+  } catch (error) {
+    answerBox.textContent = "Couldn't reach the Buddy engine. Is it still running?";
+    answerBox.classList.remove("cursor");
+  }
+
+  busy = false;
+  scrollToBottom();
+}
+
+
+// ---------- works offline as an installed app (only when served from this device)
+
+const onThisDevice = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+if ("serviceWorker" in navigator && onThisDevice) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
