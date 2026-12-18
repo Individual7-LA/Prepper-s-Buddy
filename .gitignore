@@ -13,5 +13,3 @@ __pycache__/
 # made by the Windows launcher
 .shortcut-made
 
-# the download zip is built with build/make_zip.py
-preppers-buddy-kit.zip

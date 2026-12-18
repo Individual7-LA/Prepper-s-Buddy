@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prepper's Buddy</title>
+<meta name="description" content="Prepper's Buddy is an offline survival helper app for phones and old laptops. It answers from a field guide, survival Wikipedia articles and a small AI that runs on the device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece6d2,#141a10);--ink:light-dark(#1d2414,#e9e4d2);--soft:light-dark(#4b5539,#b3b99f);--ol:#3d4a2a;--ol2:light-dark(#dcd4ba,#1f2818);--acc:#ff6a13;--card:light-dark(#f6f2e4,#1b2316);--line:light-dark(#c9c0a2,#2f3a27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0 0 12px}
+h1{font-size:clamp(40px,6vw,58px)}h2{font-size:clamp(32px,4.2vw,44px)}h3{font-size:22px;font-weight:700}
+p{max-width:66ch;margin:0 0 12px}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--ol);color:#efe9d6;display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex-wrap:wrap}
+nav b{font-family:"Barlow Condensed",sans-serif;font-size:22px;letter-spacing:.2px;flex:1;display:flex;align-items:center;gap:8px}
+nav a{text-decoration:none;font-weight:600;opacity:.9}
+nav a:hover{opacity:1;text-decoration:underline}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer}
+.dl{background:var(--acc);color:#1d1205}
+.dl:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{background:var(--ol);color:#efe9d6;padding-top:28px}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{font-size:18px;color:#d9d3bd}
+.hero .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.hero small{color:#b9b49c;font-size:14px}
+svg.art{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ol);color:#efe9d6;font-weight:700;margin-bottom:8px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.alt{background:var(--ol2)}
+.demo{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:820px){.demo{grid-template-columns:minmax(0,1fr)}}
+.phone{background:#12170f;color:#e8eadf;border-radius:26px;padding:14px;border:6px solid #2b3324;max-width:460px;width:100%;margin-inline:auto;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.phone header{display:flex;align-items:center;gap:8px;font-weight:700;padding:4px 4px 10px;border-bottom:1px solid #2e3a28}
+.phone form{display:flex;gap:8px;margin-top:10px}
+.phone input{flex:1;font:16px Barlow,sans-serif;color:#e8eadf;background:#0c100a;border:1px solid #2e3a28;border-radius:10px;padding:10px;min-height:44px}
+.phone button{background:var(--acc);color:#1d1205}
+#out{min-height:260px;max-height:420px;overflow:auto;padding-top:10px}
+.card{border-left:3px solid var(--acc);background:#211f14;border-radius:8px;padding:10px 12px;white-space:pre-wrap;font-size:15px}
+.card b{color:#e0a43a;display:block;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;font-weight:600;font-size:15px;min-height:40px;padding:6px 14px}
+.meta{color:#9aa58d;font-size:13px;margin-top:6px}
+.bars{margin-top:18px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:12px;align-items:center}
+.bar i{display:block;height:22px;border-radius:4px;background:var(--ol)}
+.bar i.a{background:var(--acc)}
+.bar span:last-child{font-weight:700;text-align:right}
+@media(max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 5em}.bar div{grid-column:1/-1;order:3}}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0}
+.big div{border-top:3px solid var(--acc);padding-top:8px}
+.big b{font:800 clamp(34px,5vw,48px) "Barlow Condensed",sans-serif;display:block;line-height:1}
+.inst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+@media(max-width:760px){.inst{grid-template-columns:minmax(0,1fr)}}
+.inst ol{margin:6px 0 0;padding-left:20px}
+code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:14.5px;overflow-wrap:anywhere}
+footer{background:var(--ol);color:#d9d3bd}
+footer .in{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+a.btn{display:inline-block;text-decoration:none}
+</style>
+</head>
+<body>
+<nav>
+  <b><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 L54 18 V32 C54 45 44 53 32 57 C20 53 10 45 10 32 V18 Z" fill="#2e3a28" stroke="#ff6a13" stroke-width="4"/><path d="M32 18 L36 30 L32 27 L28 30 Z" fill="#ff6a13"/><path d="M32 46 L28 34 L32 37 L36 34 Z" fill="#efe9d6"/></svg>Prepper's Buddy</b>
+  <a href="#start">Get started</a><a href="#how">How it works</a><a href="#try">Try it</a><a href="#speed">Speed</a><a href="#install">Install</a>
+</nav>
+
+<section class="hero band">
+ <div class="in">
+  <div>
+   <h1>Survival answers when the power, signal and gas are gone</h1>
+   <p>Prepper's Buddy is an app for your phone or old laptop. Ask what to do and it answers in seconds, with no internet, from a survival field guide, 311 Wikipedia articles and a small AI that runs on the device itself.</p>
+   <div class="row">
+     <a class="btn dl" href="PreppersBuddy.zip" download>Download the app (3.7 MB)</a>
+     <small>Windows, Linux and Android. Then double-click START HERE. Setup grabs the AI once (0.5 to 1.6 GB).</small>
+   </div>
+  </div>
+  <svg class="art" viewBox="0 0 600 440" role="img" aria-label="A phone running Prepper's Buddy at dusk beside a road to a dark town with downed power lines">
+   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a2a"/><stop offset="1" stop-color="#d9894a"/></linearGradient>
+   <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5243"/><stop offset="1" stop-color="#2c2921"/></linearGradient></defs>
+   <rect width="600" height="440" rx="18" fill="url(#sky)"/>
+   <circle cx="455" cy="250" r="46" fill="#f3b06a" opacity=".85"/>
+   <path d="M0 270 C120 230 220 255 320 240 C430 222 520 250 600 236 V440 H0Z" fill="#6c7a52" opacity=".55"/>
+   <g fill="#2a2f22"><rect x="360" y="214" width="16" height="30"/><rect x="380" y="204" width="22" height="40"/><rect x="406" y="222" width="12" height="22"/><path d="M380 204 l11 -10 11 10z"/><rect x="424" y="210" width="18" height="34"/></g>
+   <path d="M0 300 C150 270 260 280 600 262 V440 H0Z" fill="#4a5734"/>
+   <path d="M210 440 C260 360 330 300 392 250 L404 252 C360 300 330 370 330 440Z" fill="url(#road)"/>
+   <path d="M268 440 C300 370 345 305 398 252" stroke="#e8d9a0" stroke-width="3" stroke-dasharray="14 12" fill="none" opacity=".7"/>
+   <g stroke="#1d2116" stroke-width="5" fill="none"><path d="M120 300 V180"/><path d="M100 196 H140"/><path d="M300 270 V200"/><path d="M286 210 H314"/></g>
+   <path d="M140 196 C200 230 250 214 286 210" stroke="#1d2116" stroke-width="2" fill="none"/>
+   <path d="M100 196 C80 240 70 270 58 300" stroke="#1d2116" stroke-width="2" fill="none"/>
+   <path d="M314 210 C330 240 336 262 344 292" stroke="#1d2116" stroke-width="2" fill="none"/>
+   <path d="M0 360 C120 330 200 350 250 440 H0Z" fill="#323c24"/>
+   <g transform="translate(36 62) rotate(-6)">
+    <ellipse cx="96" cy="318" rx="92" ry="12" fill="#000" opacity=".25"/>
+    <rect width="190" height="320" rx="26" fill="#181d14"/>
+    <rect x="9" y="12" width="172" height="296" rx="18" fill="#12170f"/>
+    <rect x="9" y="12" width="172" height="34" rx="18" fill="#1b2418"/>
+    <text x="24" y="35" fill="#e8eadf" font-family="Barlow,sans-serif" font-weight="700" font-size="14">Prepper's Buddy</text>
+    <rect x="70" y="58" width="102" height="34" rx="10" fill="#2a3624"/>
+    <text x="78" y="72" fill="#e8eadf" font-family="Barlow,sans-serif" font-size="10">Car's out of gas. How</text><text x="78" y="85" fill="#e8eadf" font-family="Barlow,sans-serif" font-size="10">do I get to town?</text>
+    <rect x="18" y="102" width="154" height="62" rx="8" fill="#211f14"/><rect x="18" y="102" width="3" height="62" fill="#ff6a13"/>
+    <text x="28" y="118" fill="#e0a43a" font-family="Barlow,sans-serif" font-weight="700" font-size="10">Field guide</text>
+    <g fill="#c9c6b4"><rect x="28" y="126" width="132" height="5" rx="2"/><rect x="28" y="136" width="120" height="5" rx="2"/><rect x="28" y="146" width="126" height="5" rx="2"/></g>
+    <rect x="18" y="174" width="154" height="96" rx="10" fill="#1b2418"/>
+    <g font-family="Barlow,sans-serif" font-size="10" fill="#e8eadf"><text x="28" y="192">1. Plan a back-road route</text><text x="28" y="208">2. Bike 10 mph or walk 3 mph</text><text x="28" y="224">3. Carry 3 L water, filter</text><text x="28" y="240">4. Go at first light</text><text x="28" y="256">5. Tell someone your route</text></g>
+    <rect x="18" y="280" width="118" height="18" rx="8" fill="#0c100a"/><rect x="140" y="280" width="32" height="18" rx="8" fill="#ff6a13"/>
+   </g>
+  </svg>
+ </div>
+</section>
+
+<section class="band alt" id="start">
+ <div class="in">
+  <h2>Getting started in 3 steps</h2>
+  <div class="steps">
+   <div class="step"><span class="n">1</span><h3>Download and unzip</h3><p>Tap Download, then unzip PreppersBuddy.zip anywhere, like your Desktop or Downloads folder.</p></div>
+   <div class="step"><span class="n">2</span><h3>Double-click START HERE</h3><p>Pick the one for your computer: <code>START HERE - Windows.bat</code> or <code>START HERE - Linux.sh</code>. On a phone, open <code>START HERE - Android phone.txt</code>. If Windows has no Python yet, it offers to install it for you.</p></div>
+   <div class="step"><span class="n">3</span><h3>Finish setup in the app</h3><p>A welcome screen opens. Tap Install for the AI engine and Download for the Fast or Smart model. That's the only time it needs internet. Then tap Start asking.</p></div>
+  </div>
+  <p style="margin-top:16px">After the first time, open it from the Prepper's Buddy icon on your desktop or app menu. Tap the ? button in the app any time to see the welcome screen again.</p>
+ </div>
+</section>
+
+<section class="band" id="how">
+ <div class="in">
+  <h2>How it answers so fast</h2>
+  <p>Most offline AI apps feed a big model a whole library and make you wait. Prepper's Buddy finds the right page first, so a small model only has to explain it.</p>
+  <div class="steps">
+   <div class="step"><span class="n">1</span><h3>Finds the page</h3><p>Your question is matched against 25 hand-written field guide pages and 9,204 passages from survival Wikipedia articles. This takes about 15 milliseconds.</p></div>
+   <div class="step"><span class="n">2</span><h3>Shows it right away</h3><p>The best field guide page pops up instantly, so you have real steps on screen before the AI says a word.</p></div>
+   <div class="step"><span class="n">3</span><h3>AI writes your steps</h3><p>A 4-bit Qwen2.5 model on your own device turns those pages into numbered steps for your exact situation. Nothing leaves the device.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="try">
+ <div class="in demo">
+  <div>
+   <h2>Try the field guide</h2>
+   <p>This is the instant part of the app, running right here in the page. Ask something or tap a question. The full app adds the AI answer and the Wikipedia library on top.</p>
+   <div class="chips" id="chips"></div>
+  </div>
+  <div class="phone">
+   <header>Prepper's Buddy <span style="margin-left:auto;font-weight:400;color:#9aa58d;font-size:13px">Guide only</span></header>
+   <div id="out"><div class="meta">Ask a question below.</div></div>
+   <form id="f"><input id="q" aria-label="Your question" placeholder="How do I avoid raiders?" autocomplete="off"><button>Ask</button></form>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="speed">
+ <div class="in">
+  <h2>Tested on 14 real survival questions</h2>
+  <p>Questions like getting to town with no gas, avoiding raiders, stopping bleeding and staying warm in an outage. Timed on a 4-core computer with no graphics card, close to a cheap laptop. Middle values shown.</p>
+  <div class="big">
+   <div><b>0.015 s</b>Field guide on screen</div>
+   <div><b>0.9 s</b>First words, Fast AI</div>
+   <div><b>1.2 s</b>First words, Smart AI</div>
+  </div>
+  <h3>Time to the full answer</h3>
+  <div class="bars" id="bars"></div>
+  <p style="margin-top:14px;color:var(--soft)">Fast (0.5 GB) is made for phones like a Galaxy A15. Smart (1.1 GB) gives better answers on a PC. Both stream word by word, so you start reading after a second or two.</p>
+ </div>
+</section>
+
+<section class="band alt" id="install">
+ <div class="in">
+  <h2>Install it</h2>
+  <p>Every device starts from a START HERE file at the top of the download. Setup needs internet once. After that it all works with no signal.</p>
+  <div class="inst">
+   <div class="step"><h3>Windows</h3><ol><li>Double-click <code>START HERE - Windows.bat</code>.</li><li>No Python yet? Press Y to install it, then double-click START HERE again.</li><li>Finish setup on the welcome screen. A desktop icon is made for next time.</li></ol></div>
+   <div class="step"><h3>Linux (Mint, Ubuntu)</h3><ol><li>Double-click <code>START HERE - Linux.sh</code> and pick Run.</li><li>Finish setup on the welcome screen. Next time, open it from your app menu.</li></ol></div>
+   <div class="step"><h3>Android, on its own</h3><ol><li>Install Termux from F-Droid and copy the PreppersBuddy folder to your Download folder.</li><li>Follow the 4 short steps in <code>START HERE - Android phone.txt</code>.</li><li>In Chrome, tap Add to Home screen.</li></ol></div>
+   <div class="step"><h3>Phone through your PC</h3><ol><li>On the PC, run <code>Phone over Wi-Fi (Windows).bat</code>.</li><li>Open the address it shows in your phone's Chrome and add it to your home screen.</li></ol></div>
+  </div>
+  <div class="row" style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;align-items:center"><a class="btn dl" href="PreppersBuddy.zip" download>Download the app (3.7 MB)</a></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="in">
+  <p><b>Not a doctor.</b> For serious injuries, get real medical help as soon as you can. Answers come from an encyclopedia and a small AI and can be wrong.</p>
+  <p>Built from Wikipedia text (CC BY-SA) and the Qwen2.5 models (Apache 2.0).</p>
+ </div>
+</footer>
+
+<script id="notes" type="application/json">[{"t": "Getting to town with no power and no gas", "k": "travel, walk, town, car out of gas, no fuel, evacuate, distance, bike, route", "x": "First decide if you must go. Staying put with water, food and shelter is often safer than travel. If you must go:\n1. Plan the route on a paper map. Prefer back roads, rail lines and creek-side paths over highways, which draw crowds. Note water sources and places to rest.\n2. Get fuel options: siphon gas only from your own or abandoned-with-permission vehicles, borrow from a lawnmower or generator can, or trade for it. A gallon of gas moves most cars 20 to 30 miles.\n3. If no fuel, use a bicycle (3 to 4 times faster than walking, 10 to 15 mph), or walk. A fit adult walks about 3 mph, 15 to 20 miles a day with rests. A loaded pack slows you to about 2 mph.\n4. Carry: 2 to 3 liters of water per person plus a filter, food for twice the expected time, map and compass, flashlight, rain layer, first aid kit, phone and paper list of contacts, cash in small bills.\n5. Leave early in the morning, travel in daylight, tell someone your route and when you expect to arrive, and leave a note at home.\n6. Take care of feet: good socks, stop to fix hot spots before they blister, change wet socks.\n7. Travel with at least one other person if you can. Arrive before dark, and have a fallback stop on the way (friend, church, fire station)."}, {"t": "Avoiding raiders and staying unnoticed", "k": "raiders, looters, gangs, avoid, hide, security, gray man, threat, bandits, unsafe people", "x": "The best fight is the one you avoid. Goals: don't be seen, don't look worth robbing, don't be easy.\n1. Look ordinary (\"gray man\"): plain clothes, no tactical gear, no showing off food, fuel or weapons.\n2. Light and noise discipline at night: cover windows, no generators running in the open, no cooking smells at odd hours. Light and engine noise carry far.\n3. Don't tell people what you have. Talk about being short on supplies.\n4. When traveling, move in daylight on less-used routes, stop and watch before crossing open ground, avoid choke points like bridges and gas stations where people gather.\n5. Watch for warning signs: roadblocks run by civilians, people asking what you have, vehicles following you, groups lingering near the road. Turn around early rather than late.\n6. If confronted, stay calm, keep distance, keep your hands visible, and leave if you can. Give up stuff rather than get hurt; things can be replaced.\n7. Team up with trusted neighbors. A neighborhood that watches out for each other is much harder to target than a lone house.\n8. At home: lock doors, reinforce entry points, keep valuables out of sight, have a plan for where everyone goes and how you would leave."}, {"t": "Home security in a crisis", "k": "defend home, security, lock, break in, safe room, neighborhood", "x": "Harden the house quietly: solid door with long screws in the strike plate, bar or wedge on doors, secure sliding doors with a dowel, keep blinds closed. Pick one interior room as a safe room with water, light, a phone or radio and first aid. Agree on signals with family and neighbors. Keep a go-bag by the exit in case staying becomes unsafe. Fire is a bigger home risk than intruders in most outages: keep extinguishers and never leave candles burning."}, {"t": "Water: finding and making it safe", "k": "water, drink, purify, boil, filter, bleach, thirst, dehydration", "x": "You need about 1 gallon (4 liters) per person per day, more in heat. Hidden water at home: water heater tank (30 to 50 gallons), toilet tanks (not the bowl), pipes, ice. Outside: rain, streams, springs, ponds. Make it safe:\n- Boil: rolling boil for 1 minute (3 minutes above 6,500 ft). Best method.\n- Bleach: plain unscented household bleach, 8 drops (about 1/8 teaspoon) per gallon of clear water, double if cloudy, wait 30 minutes. Should smell slightly of chlorine.\n- Filter: a camping filter removes bacteria and protozoa but not most viruses; boil or bleach after filtering if water may be sewage-polluted.\n- Solar (SODIS): clear plastic bottle in full sun for 6 hours.\nLet cloudy water settle and pour through cloth first. Floodwater and water near farms or factories may have chemicals no home method removes; avoid it if anything else exists."}, {"t": "Power outage first steps", "k": "blackout, power out, electricity, outage, grid down", "x": "1. Check whether it's just you (breaker) or the area. Report it if lines are down; stay 30+ feet from downed lines.\n2. Keep fridge and freezer closed: food lasts about 4 hours in a fridge, 24 to 48 hours in a full freezer.\n3. Unplug electronics to avoid surge damage when power returns. Leave one light on to know when it's back.\n4. Never run a generator, grill or camp stove indoors or in a garage: carbon monoxide kills. Keep generators 20 feet from windows.\n5. Conserve phone battery: low power mode, airplane mode when not needed, charge from a car (engine running, outside) or solar.\n6. Get news from a battery or crank radio. Keep warm or cool as needed and check on neighbors who are old or sick."}, {"t": "Staying warm without power", "k": "cold, heat, winter, freezing, hypothermia, no heat", "x": "Pick one small room, close it off, hang blankets over windows and doors. Everyone sleeps together in layers, with hats. Eat and drink warm things; calories make heat. Use a wood stove or fireplace only if it's built for it. Camping heaters only if rated for indoor use, with a window cracked and a CO alarm. Watch for hypothermia: shivering, confusion, slurred speech, clumsiness. Warm the person slowly with dry clothes, blankets, skin-to-skin contact, warm sweet drinks if awake."}, {"t": "Staying cool without power", "k": "heat, hot, summer, heat stroke, cooling", "x": "Rest in the shade or the lowest floor during the day. Wet cloths on neck, wrists and armpits, fanning helps. Drink before you're thirsty. Heat stroke (hot skin, confusion, no sweating or collapse) is an emergency: cool the person fast with water and shade and get help."}, {"t": "Food when stores are closed", "k": "food, hungry, eat, supplies, ration, cooking", "x": "Eat perishables first (fridge), then freezer, then pantry. Adults can go weeks without food but only days without water, so prioritize water. Cook with a grill, camp stove or fire outdoors. Ration calories, not water. Simple high-value foods: rice, beans, oats, peanut butter, canned meat and fish, honey, salt. Don't eat wild plants or mushrooms you can't identify with certainty."}, {"t": "Bleeding control", "k": "bleeding, wound, cut, tourniquet, blood, injury", "x": "1. Press hard directly on the wound with cloth and keep pressing for 10 minutes without peeking.\n2. If blood soaks through, add more cloth on top and keep pressing.\n3. For heavy arm or leg bleeding that won't stop, use a tourniquet 2 to 3 inches above the wound (not on a joint), tighten until bleeding stops, and note the time. It will hurt.\n4. Pack deep wounds with cloth and press.\n5. Keep the person warm and lying down. Get medical help as soon as possible."}, {"t": "Cleaning and caring for wounds", "k": "wound care, infection, clean cut, bandage", "x": "Wash hands, rinse the wound with lots of clean (boiled or bottled) water, remove dirt, cover with a clean dressing, change daily. Signs of infection: spreading redness, warmth, swelling, pus, fever, red streaks. Infection with fever or red streaks needs a doctor and antibiotics. Animal bites and deep puncture wounds are high risk; seek care."}, {"t": "Signaling for help", "k": "rescue, signal, help, SOS, lost, found", "x": "Three of anything means distress: three fires, three whistle blasts, three flashes. SOS is ... --- ... in light or sound. Use a mirror to flash aircraft. Make big shapes on open ground (an X means need medical help). Stay near your vehicle or a clearing, which is easier to spot. Text messages often get through when calls don't."}, {"t": "Navigation without GPS", "k": "lost, directions, compass, map, north, find way", "x": "Sun rises roughly east and sets west; at midday in the northern hemisphere it's to the south. At night, find the North Star from the Big Dipper's pointer stars. Follow streams downhill to find roads and towns. Mark your trail. If lost: stop, think, observe, plan (STOP). Staying put is often better than wandering."}, {"t": "Communication when phones are down", "k": "radio, communicate, contact family, no signal, ham", "x": "Text uses less network than calls. Use a battery or crank radio for news. FRS/GMRS walkie-talkies reach 1 to 2 miles on the ground. Ham radio can reach far but needs a license to transmit (anyone may transmit in a real emergency). Agree in advance with family on a meeting place and an out-of-area contact."}, {"t": "Sanitation when water is off", "k": "toilet, sanitation, waste, hygiene, sewage", "x": "Line the toilet with a heavy trash bag, add sawdust, kitty litter or dirt after each use, tie off and store outside away from water. Wash hands with soap or use sanitizer before food and after the toilet; most disease outbreaks after disasters come from poor sanitation. Dig latrines 200 feet from water sources."}, {"t": "Bug-out bag basics", "k": "go bag, bug out bag, kit, pack, essentials, 72 hour", "x": "For 72 hours: water (3 liters) and filter, food, flashlight and batteries, first aid kit, medications, copies of IDs, cash, phone charger and power bank, rain gear, warm layer, knife or multitool, fire starter, map, whistle, mask, hygiene items, tarp or emergency blanket."}, {"t": "Car emergencies", "k": "car stuck, car breakdown, stranded, vehicle, out of gas", "x": "If stranded, stay with the car in bad weather; it's shelter and easier to find. Run the engine 10 minutes an hour for heat with the tailpipe clear of snow and a window cracked. If you run out of gas near town, walk in daylight with water and tell someone. Keep in the car: water, blanket, snacks, flashlight, jumper cables, first aid kit."}, {"t": "Dealing with fear and stress", "k": "panic, scared, anxiety, stress, calm, mental", "x": "Slow your breathing: in for 4, hold 4, out for 6. Focus on the next small task. Keep routines, sleep, and eat. Talk with others. Fear is normal and can keep you alert; panic is what makes people make bad choices."}, {"t": "Snakebite", "k": "snake bite, venom, rattlesnake, bitten", "x": "Move away from the snake. Keep the person calm and still, remove rings and tight items, keep the bite at heart level, and get to medical care fast. Don't cut, suck, ice or use a tourniquet. Note the time and what the snake looked like."}, {"t": "CPR", "k": "CPR, not breathing, heart, unconscious, cardiac arrest", "x": "If someone is unresponsive and not breathing normally: call for help, then push hard and fast in the center of the chest, 2 inches deep, 100 to 120 times a minute. Don't stop until help arrives or they wake up. Use an AED if available."}, {"t": "Choking", "k": "choking, airway, heimlich", "x": "If they can't breathe, cough or talk: give 5 back blows between the shoulder blades, then 5 abdominal thrusts (fist above the belly button, pull in and up). Repeat until the object comes out. If they pass out, start CPR."}, {"t": "Barter and trade", "k": "trade, barter, money, cash", "x": "In a short crisis cash in small bills works. In longer ones, useful trade goods are clean water, fuel, batteries, medicine, coffee, salt, soap, alcohol and skills (repair, first aid). Trade in a neutral public place, bring a friend, and never show your whole stock."}, {"t": "Carbon monoxide", "k": "CO, generator, poisoning, headache, fumes", "x": "Symptoms: headache, dizziness, nausea, confusion, several people sick at once. Get everyone into fresh air right away. Never use generators, grills, or fuel heaters indoors or in garages. Put a battery CO alarm near sleeping areas."}, {"t": "Starting a fire without a lighter", "k": "fire, no lighter, no matches, start fire, flint, ferro rod, friction, tinder, kindling", "x": "1. Gather first: a fist of dry tinder (dry grass, birch bark, cotton balls with petroleum jelly, dryer lint), a bundle of pencil-thin kindling, and wrist-thick fuel wood. Dead wood that snaps is dry.\n2. Spark options, easiest first: ferro rod scraped hard with the back of a knife into the tinder; a 9-volt battery or a flashlight battery touched to fine steel wool; a magnifying glass, eyeglasses or a clear bottle of water focusing sun on dark tinder; flint and steel onto char cloth.\n3. Friction (bow drill) works but takes practice: dry softwood board and spindle, a bow with cord, press down and saw steadily until black dust smokes, then tip the ember into the tinder.\n4. Blow gently on the glowing tinder until it flames, put it under a small teepee of kindling, add bigger wood slowly.\n5. Build on bare ground away from tents and overhanging branches, keep it small, and keep water nearby."}, {"t": "Finding north without a compass", "k": "north, direction, compass, stars, sun, navigation", "x": "- North Star: find the Big Dipper. The two stars on the outer edge of its cup point to the North Star, about five cup-lengths away. It's not very bright and stays still while other stars turn around it. Facing it, you face north.\n- Shadow stick: push a stick in the ground, mark the shadow tip, wait 15 minutes, mark again. A line from the first mark to the second points roughly east.\n- Sun: rises roughly east, sets roughly west, and at midday is in the south (northern hemisphere).\n- Watch method: point the hour hand at the sun; halfway between it and 12 is south (northern hemisphere, standard time)."}, {"t": "Keeping food without a fridge", "k": "food spoil, refrigerator, fridge, preserve, keep food cold, cooler, meat", "x": "Eat fridge food first, freezer food second, canned and dry food last. Keep fridge and freezer doors shut. Throw out meat, milk, eggs and leftovers that sat above 40\u00b0F for over 2 hours; when in doubt throw it out. In cold weather, a cooler outside in the shade works. Long term: dry, salt, smoke or can food. Cook meat fully and eat it the same day if you can't keep it cold."}]</script>
+<script>
+// ---------- the "try it" demo: searches the field guide right in the page
+
+const notes = JSON.parse(document.getElementById("notes").textContent);
+
+const STOP_WORDS = new Set(("a an the and or of to in on at for is are be i my me we you it this that " +
+  "with how do does what can if all out from by as when where should get").split(" "));
+
+// Extra words to look for, same idea as in the app.
+const RELATED_WORDS = {
+  raiders: "looters bandits threat security avoid",
+  gas: "fuel",
+  power: "electricity outage blackout",
+  town: "travel walk route",
+  hurt: "injury wound bleeding",
+  cut: "wound bleeding",
+  drink: "water",
+  cold: "warm hypothermia",
+  freezing: "cold warm",
+  lost: "navigation",
+  bitten: "bite",
+  eat: "food",
+  lighter: "fire",
+  north: "compass direction",
+  spoil: "fridge preserve",
+};
+
+function splitWords(text) {
+  const words = text.toLowerCase().match(/[a-z0-9]+/g) || [];
+  return words.filter(word => !STOP_WORDS.has(word) && word.length > 1);
+}
+
+function stem(word) {
+  for (const ending of ["ing", "ers", "ies", "es", "ed", "s"]) {
+    if (word.length > ending.length + 3 && word.endsWith(ending)) return word.slice(0, -ending.length);
+  }
+  return word;
+}
+
+// Count the words in every page once, up front.
+const pageWordCounts = notes.map(note => {
+  const counts = {};
+  for (let word of splitWords(note.t + " " + note.k + " " + note.k + " " + note.x)) {
+    word = stem(word);
+    counts[word] = (counts[word] || 0) + 1;
+  }
+  return counts;
+});
+
+// How many pages each word shows up in.
+const pagesWithWord = {};
+for (const counts of pageWordCounts) {
+  for (const word of Object.keys(counts)) pagesWithWord[word] = (pagesWithWord[word] || 0) + 1;
+}
+
+function findBestPage(question) {
+  const words = splitWords(question);
+  let terms = words.map(stem);
+  for (const word of words) {
+    if (RELATED_WORDS[word]) terms = terms.concat(RELATED_WORDS[word].split(" ").map(stem));
+  }
+
+  let bestScore = -1;
+  let bestPage = -1;
+  pageWordCounts.forEach((counts, page) => {
+    let score = 0;
+    for (const term of terms) {
+      if (counts[term]) {
+        score += Math.log(1 + notes.length / pagesWithWord[term]) * counts[term] / (counts[term] + 1.2);
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestPage = page;
+    }
+  });
+
+  return bestScore > 0 ? notes[bestPage] : null;
+}
+
+const output = document.getElementById("out");
+
+function showAnswer(question) {
+  const startTime = performance.now();
+  const page = findBestPage(question);
+  const ms = (performance.now() - startTime).toFixed(1);
+
+  output.replaceChildren();
+
+  const questionBubble = document.createElement("div");
+  questionBubble.style.cssText = "background:#2a3624;border-radius:12px;padding:8px 11px;margin:0 0 8px auto;width:fit-content;max-width:85%";
+  questionBubble.textContent = question;
+  output.append(questionBubble);
+
+  const card = document.createElement("div");
+  card.className = "card";
+  if (page) {
+    const title = document.createElement("b");
+    title.textContent = "Field guide: " + page.t;
+    card.append(title, document.createTextNode(page.x));
+  } else {
+    card.textContent = "No field guide page for that. The full app also searches 311 Wikipedia articles and has the AI answer.";
+  }
+
+  const timing = document.createElement("div");
+  timing.className = "meta";
+  timing.textContent = "Found in " + ms + " ms, with no internet";
+
+  output.append(card, timing);
+  output.scrollTop = 0;
+}
+
+const exampleQuestions = [
+  "My car is out of gas and the power is out. How do I get to town?",
+  "How do I avoid raiders?",
+  "How do I make creek water safe?",
+  "How do I stop heavy bleeding?",
+  "How do I start a fire without a lighter?",
+  "How do we stay warm with no heat?",
+];
+
+const chips = document.getElementById("chips");
+chips.innerHTML = exampleQuestions
+  .map((question, i) => `<button type="button" data-i="${i}">${question}</button>`)
+  .join("");
+
+chips.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const question = exampleQuestions[button.dataset.i];
+  document.getElementById("q").value = question;
+  showAnswer(question);
+});
+
+document.getElementById("f").addEventListener("submit", event => {
+  event.preventDefault();
+  const question = document.getElementById("q").value.trim();
+  if (question) showAnswer(question);
+});
+
+showAnswer(exampleQuestions[0]);
+
+
+// ---------- the speed bars (seconds to a full answer, middle of 14 test questions)
+
+const speedResults = [
+  ["Guide only", 0.015, ""],
+  ["Fast AI (phone)", 4.1, "a"],
+  ["Smart AI (PC)", 10.2, ""],
+];
+const longestBar = 13;
+
+document.getElementById("bars").innerHTML = speedResults.map(([name, seconds, style]) => {
+  const width = Math.max(1, seconds / longestBar * 100);
+  const label = seconds < 1 ? "instant" : seconds + " s";
+  return `<div class="bar"><span>${name}</span><div><i class="${style}" style="width:${width}%"></i></div><span>${label}</span></div>`;
+}).join("");
+</script>
+</body>
+</html>

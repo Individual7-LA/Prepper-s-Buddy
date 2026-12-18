@@ -6,7 +6,7 @@ It works in two steps. First it searches a hand-written field guide (25 pages) a
 
 ## Getting started
 
-Download the zip from the website (or build it, see below), unzip it, and open the START HERE file for your device:
+Download PreppersBuddy.zip from the website (or build it, see below), unzip it, and open the START HERE file for your device:
 
 - Windows: double-click `START HERE - Windows.bat`
 - Linux: double-click `START HERE - Linux.sh` and pick Run, or run `sh "START HERE - Linux.sh"`
@@ -29,7 +29,8 @@ On a 4-core computer with no GPU, the guide shows up in about 15 ms. Fast starts
 - `app/data/field_notes.md` is the field guide. Edit it, then rebuild the pack.
 - `app/build_pack.py` turns the field guide and Wikipedia text into `app/data/pack.json.gz`.
 - `build/fetch_wiki.py` downloads the articles listed in `build/titles.txt`.
-- `build/make_zip.py` makes the download zip.
+- `build/make_zip.py` makes the download zip, `docs/PreppersBuddy.zip`.
+- `docs/` is the website.
 - `tests/` has the 14 test questions and the timing script.
 
 Rebuild the knowledge pack after editing the field guide:
@@ -53,6 +54,10 @@ python buddy.py           # opens the app window
 python buddy.py --lan     # lets a phone on the same Wi-Fi connect too
 python buddy.py --fast    # use the smallest model
 ```
+
+## The website
+
+The website is in `docs/`, with the download zip next to it. To put it online, go to the repo's Settings, then Pages, and pick "Deploy from a branch" with your main branch and the `/docs` folder. The Download button links to `docs/PreppersBuddy.zip`, so after you change the app, run `python build/make_zip.py` and commit the new zip.
 
 ## Not a doctor
 

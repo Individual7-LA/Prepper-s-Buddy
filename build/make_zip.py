@@ -1,5 +1,6 @@
 """
-Packs everything into preppers-buddy-kit.zip, the file people download.
+Packs everything into docs/PreppersBuddy.zip, the file people download
+from the website.
 
 Inside the zip:
     PreppersBuddy/START HERE - ...     the launchers, right at the top
@@ -14,7 +15,7 @@ import zipfile
 PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LAUNCHERS_FOLDER = os.path.join(PROJECT_FOLDER, "launchers")
 APP_FOLDER = os.path.join(PROJECT_FOLDER, "app")
-ZIP_PATH = os.path.join(PROJECT_FOLDER, "preppers-buddy-kit.zip")
+ZIP_PATH = os.path.join(PROJECT_FOLDER, "docs", "PreppersBuddy.zip")
 
 SKIP_FOLDERS = (".venv", "__pycache__")
 SKIP_ENDINGS = (".gguf", ".part")
