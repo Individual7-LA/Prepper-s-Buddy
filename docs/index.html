@@ -81,8 +81,8 @@ a.btn{display:inline-block;text-decoration:none}
    <h1>Survival answers when the power, signal and gas are gone</h1>
    <p>Prepper's Buddy is an app for your phone or old laptop. Ask what to do and it answers in seconds, with no internet, from a survival field guide, 311 Wikipedia articles and a small AI that runs on the device itself.</p>
    <div class="row">
-     <a class="btn dl" href="PreppersBuddy.zip" download>Download the app (3.7 MB)</a>
-     <small>Windows, Linux and Android. Then double-click START HERE. Setup grabs the AI once (0.5 to 1.6 GB).</small>
+     <a class="btn dl" id="dl-main" href="downloads/PreppersBuddy-Setup-Windows.exe" download>Download for Windows (3.6 MB)</a>
+     <small id="dl-note">A setup wizard installs it in a few clicks. It grabs the AI once (0.5 to 1.6 GB), then works offline. <a href="#install">Linux and phone</a></small>
    </div>
   </div>
   <svg class="art" viewBox="0 0 600 440" role="img" aria-label="A phone running Prepper's Buddy at dusk beside a road to a dark town with downed power lines">
@@ -123,9 +123,9 @@ a.btn{display:inline-block;text-decoration:none}
  <div class="in">
   <h2>Getting started in 3 steps</h2>
   <div class="steps">
-   <div class="step"><span class="n">1</span><h3>Download and unzip</h3><p>Tap Download, then unzip PreppersBuddy.zip anywhere, like your Desktop or Downloads folder.</p></div>
-   <div class="step"><span class="n">2</span><h3>Double-click START HERE</h3><p>Pick the one for your computer: <code>START HERE - Windows.bat</code> or <code>START HERE - Linux.sh</code>. On a phone, open <code>START HERE - Android phone.txt</code>. If Windows has no Python yet, it offers to install it for you.</p></div>
-   <div class="step"><span class="n">3</span><h3>Finish setup in the app</h3><p>A welcome screen opens. Tap Install for the AI engine and Download for the Fast or Smart model. That's the only time it needs internet. Then tap Start asking.</p></div>
+   <div class="step"><span class="n">1</span><h3>Download the installer</h3><p>Windows: <code>PreppersBuddy-Setup-Windows.exe</code>. Linux Mint or Ubuntu: <code>PreppersBuddy-Linux.deb</code>. Phone: open <a href="app/">the phone app</a> in Chrome, nothing to download by hand.</p></div>
+   <div class="step"><span class="n">2</span><h3>Open it and click through</h3><p>Windows: Next, pick Smart or Fast AI, Install. Linux: double-click the .deb and click Install Package. No Python or other setup needed on Windows.</p></div>
+   <div class="step"><span class="n">3</span><h3>Start asking</h3><p>Windows downloads the AI during setup and opens the app at the end. On Linux, open it from your app menu and tap Install and Download on the welcome screen once.</p></div>
   </div>
   <p style="margin-top:16px">After the first time, open it from the Prepper's Buddy icon on your desktop or app menu. Tap the ? button in the app any time to see the welcome screen again.</p>
  </div>
@@ -176,14 +176,13 @@ a.btn{display:inline-block;text-decoration:none}
 <section class="band alt" id="install">
  <div class="in">
   <h2>Install it</h2>
-  <p>Every device starts from a START HERE file at the top of the download. Setup needs internet once. After that it all works with no signal.</p>
+  <p>Pick your device. Setup needs internet once. After that it all works with no signal.</p>
   <div class="inst">
-   <div class="step"><h3>Windows</h3><ol><li>Double-click <code>START HERE - Windows.bat</code>.</li><li>No Python yet? Press Y to install it, then double-click START HERE again.</li><li>Finish setup on the welcome screen. A desktop icon is made for next time.</li></ol></div>
-   <div class="step"><h3>Linux (Mint, Ubuntu)</h3><ol><li>Double-click <code>START HERE - Linux.sh</code> and pick Run.</li><li>Finish setup on the welcome screen. Next time, open it from your app menu.</li></ol></div>
-   <div class="step"><h3>Android, on its own</h3><ol><li>Install Termux from F-Droid and copy the PreppersBuddy folder to your Download folder.</li><li>Follow the 4 short steps in <code>START HERE - Android phone.txt</code>.</li><li>In Chrome, tap Add to Home screen.</li></ol></div>
-   <div class="step"><h3>Phone through your PC</h3><ol><li>On the PC, run <code>Phone over Wi-Fi (Windows).bat</code>.</li><li>Open the address it shows in your phone's Chrome and add it to your home screen.</li></ol></div>
+   <div class="step"><h3>Windows 10 and 11</h3><ol><li><a href="downloads/PreppersBuddy-Setup-Windows.exe" download>Download PreppersBuddy-Setup-Windows.exe</a> and open it.</li><li>If Windows says "Windows protected your PC", click More info, then Run anyway. That shows for any new app that isn't signed yet.</li><li>Click Next, pick Smart AI (or Fast for an old PC), click Install. It downloads the AI, then opens the app.</li></ol></div>
+   <div class="step"><h3>Linux (Mint, Ubuntu, Debian)</h3><ol><li><a href="downloads/PreppersBuddy-Linux.deb" download>Download PreppersBuddy-Linux.deb</a>.</li><li>Double-click it and click Install Package, then type your password.</li><li>Open Prepper's Buddy from the app menu and tap Install and Download on the welcome screen once.</li></ol></div>
+   <div class="step"><h3>Android phone</h3><ol><li>Open <a href="app/">the phone app</a> in Chrome on your phone.</li><li>Tap Download next to Fast AI (0.5 GB, use Wi-Fi), then tap Add to home screen.</li><li>Open it from the home screen icon. It works with no signal from then on, AI included.</li></ol></div>
+   <div class="step"><h3>Phone through your PC</h3><ol><li>Install it on your PC first.</li><li>Open "Prepper's Buddy for phone (Wi-Fi)" from the Start menu or app menu. It shows an address.</li><li>Open that address in your phone's Chrome. This needs the PC on and the same Wi-Fi.</li></ol></div>
   </div>
-  <div class="row" style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;align-items:center"><a class="btn dl" href="PreppersBuddy.zip" download>Download the app (3.7 MB)</a></div>
  </div>
 </section>
 
@@ -352,6 +351,19 @@ document.getElementById("bars").innerHTML = speedResults.map(([name, seconds, st
   const label = seconds < 1 ? "instant" : seconds + " s";
   return `<div class="bar"><span>${name}</span><div><i class="${style}" style="width:${width}%"></i></div><span>${label}</span></div>`;
 }).join("");
+</script>
+<script>
+(function () {
+  var ua = navigator.userAgent, link = document.getElementById("dl-main");
+  if (!link) return;
+  if (/Android|iPhone|iPad/i.test(ua)) {
+    link.href = "app/"; link.removeAttribute("download");
+    link.textContent = "Open the phone app";
+  } else if (/Linux|X11/i.test(ua)) {
+    link.href = "downloads/PreppersBuddy-Linux.deb";
+    link.textContent = "Download for Linux (3.4 MB)";
+  }
+})();
 </script>
 </body>
 </html>

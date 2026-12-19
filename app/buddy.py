@@ -37,9 +37,33 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
 APP_FOLDER = os.path.dirname(os.path.abspath(__file__))
-MODELS_FOLDER = os.path.join(APP_FOLDER, "models")
-BIN_FOLDER = os.path.join(APP_FOLDER, "bin")
 WEB_FOLDER = os.path.join(APP_FOLDER, "web")
+
+
+def pick_data_folder():
+    """Where models and the AI engine go.
+
+    Next to the app if we can write there (zip copy, Windows installer).
+    If the app was installed somewhere read-only (the Linux .deb puts it in /opt),
+    use a folder in your home instead.
+    """
+    if os.environ.get("PREPPERS_BUDDY_DATA"):
+        return os.environ["PREPPERS_BUDDY_DATA"]
+    if os.access(APP_FOLDER, os.W_OK):
+        return APP_FOLDER
+    if sys.platform == "win32":
+        home_data = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+    else:
+        home_data = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    return os.path.join(home_data, "preppers-buddy")
+
+
+DATA_FOLDER = pick_data_folder()
+MODELS_FOLDER = os.path.join(DATA_FOLDER, "models")
+BIN_FOLDER = os.path.join(DATA_FOLDER, "bin")
+
+# On Windows, stop helper programs from popping up a black console window.
+NO_WINDOW = {"creationflags": 0x08000000} if sys.platform == "win32" else {}
 
 DEFAULT_PORT = 8090
 
@@ -222,6 +246,7 @@ class Brain:
             ],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            **NO_WINDOW,
         )
 
         # Wait up to a minute for it to load the model.
@@ -382,9 +407,10 @@ def download_model(job, which):
     os.makedirs(MODELS_FOLDER, exist_ok=True)
     download_file(url, os.path.join(MODELS_FOLDER, file_name), job)
 
-    APP.models = find_models()
-    if not APP.default or which == "smart":
-        APP.default = file_name
+    if APP:   # APP is None when run from the installer with --setup
+        APP.models = find_models()
+        if not APP.default or which == "smart":
+            APP.default = file_name
 
 
 def install_engine(job):
@@ -400,6 +426,7 @@ def install_engine(job):
         ],
         capture_output=True,
         text=True,
+        **NO_WINDOW,
     )
     if result.returncode == 0 and which_engine():
         return
@@ -408,36 +435,45 @@ def install_engine(job):
     job["msg"] = "Downloading llama.cpp instead..."
     job["pct"] = 10
 
+    # The release files are named like llama-b12359-bin-win-cpu-x64.zip
+    # (Linux ones are .tar.gz now, older ones were .zip).
     if sys.platform == "win32":
-        release_file_ending = "bin-win-cpu-x64.zip"
+        release_file_endings = ("bin-win-cpu-x64.zip",)
     elif sys.platform.startswith("linux") and os.uname().machine == "x86_64":
-        release_file_ending = "bin-ubuntu-x64.zip"
+        release_file_endings = ("bin-ubuntu-x64.tar.gz", "bin-ubuntu-x64.zip")
     else:
         raise RuntimeError("Couldn't install the engine here. On Android, run install-android-termux.sh.")
 
     latest_release = json.load(urllib.request.urlopen(urllib.request.Request(
         "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest",
         headers={"User-Agent": "PreppersBuddy/1.0"},
-    )))
-    zip_url = next(
-        asset["browser_download_url"]
-        for asset in latest_release["assets"]
-        if asset["name"].endswith(release_file_ending)
+    ), timeout=60))
+    asset = next(
+        (asset for ending in release_file_endings
+         for asset in latest_release["assets"] if asset["name"].endswith(ending)),
+        None,
     )
+    if not asset:
+        raise RuntimeError("Couldn't find llama.cpp's download for this computer.")
 
     os.makedirs(BIN_FOLDER, exist_ok=True)
-    zip_path = os.path.join(BIN_FOLDER, "llama.zip")
-    download_file(zip_url, zip_path, job, 10, 95)
+    archive_path = os.path.join(BIN_FOLDER, asset["name"])
+    download_file(asset["browser_download_url"], archive_path, job, 10, 95)
 
-    import zipfile
-    with zipfile.ZipFile(zip_path) as zipped:
-        zipped.extractall(BIN_FOLDER)
-    os.remove(zip_path)
+    if archive_path.endswith(".zip"):
+        import zipfile
+        with zipfile.ZipFile(archive_path) as archive:
+            archive.extractall(BIN_FOLDER)
+    else:
+        import tarfile
+        with tarfile.open(archive_path) as archive:
+            archive.extractall(BIN_FOLDER, filter="data") if hasattr(tarfile, "data_filter") else archive.extractall(BIN_FOLDER)
+    os.remove(archive_path)
 
     # Linux needs the programs marked as runnable.
     for folder, _, files in os.walk(BIN_FOLDER):
         for name in files:
-            if name.endswith((".dll", ".zip", ".txt")):
+            if name.endswith((".dll", ".zip", ".gz", ".txt")):
                 continue
             try:
                 os.chmod(os.path.join(folder, name), 0o755)
@@ -718,6 +754,52 @@ def local_ip_address():
     return address
 
 
+def already_running(port):
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/setup", timeout=2) as response:
+            return "engine" in json.load(response)
+    except Exception:
+        return False
+
+
+def run_setup(model_names):
+    """Install the engine and models from a terminal, showing progress as text lines."""
+    steps = [("AI engine", install_engine)]
+    for which in model_names:
+        label = "Smart AI" if which == "smart" else "Fast AI"
+        steps.append((label, lambda job, which=which: download_model(job, which)))
+
+    failed = False
+    for label, work in steps:
+        job = {"pct": 0, "msg": ""}
+        finished = threading.Event()
+        problem = []
+
+        def run(work=work, job=job):
+            try:
+                work(job)
+            except Exception as error:
+                problem.append(error)
+            finished.set()
+
+        threading.Thread(target=run, daemon=True).start()
+        last_line = None
+        while not finished.wait(2):
+            line = f"{label}: {job['pct']}%  {job['msg']}"
+            if line != last_line:
+                print(line, flush=True)
+                last_line = line
+        if problem:
+            print(f"{label}: FAILED - {problem[0]}", flush=True)
+            failed = True
+        else:
+            print(f"{label}: done", flush=True)
+    if failed:
+        print("You can finish this later from the app's welcome screen.", flush=True)
+        return 1
+    return 0
+
+
 def main():
     global APP
 
@@ -728,13 +810,24 @@ def main():
     parser.add_argument("--fast", action="store_true", help="use the smallest model (good for phones)")
     parser.add_argument("--threads", type=int, help="CPU threads for the AI")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    parser.add_argument("--setup", metavar="fast,smart",
+                        help="install the AI engine and these models, print progress, then quit (used by the installers)")
     args = parser.parse_args()
+
+    if args.setup is not None:
+        sys.exit(run_setup([name for name in args.setup.split(",") if name in MODEL_DOWNLOADS]))
+
+    # Clicked the icon while it's already open? Just show the window again.
+    url = f"http://127.0.0.1:{args.port}/"
+    if not args.lan and already_running(args.port):
+        if not args.no_window:
+            open_window(url)
+        return
 
     APP = App(args)
 
     host = "0.0.0.0" if args.lan else "127.0.0.1"
     server = ThreadingHTTPServer((host, args.port), RequestHandler)
-    url = f"http://127.0.0.1:{args.port}/"
     print("Prepper's Buddy running at", url)
 
     if args.lan:

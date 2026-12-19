@@ -10,6 +10,4 @@ app/bin/
 __pycache__/
 *.pyc
 
-# made by the Windows launcher
-.shortcut-made
 

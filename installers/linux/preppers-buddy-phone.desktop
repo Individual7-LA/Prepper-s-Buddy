@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Prepper's Buddy for phone (Wi-Fi)
+Comment=Lets your phone use Prepper's Buddy over Wi-Fi. Keep the window open.
+Exec=preppers-buddy --lan --no-window
+Icon=preppers-buddy
+Terminal=true
+Type=Application
+Categories=Utility;

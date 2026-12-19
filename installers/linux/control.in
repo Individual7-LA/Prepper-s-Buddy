@@ -1,0 +1,13 @@
+Package: preppers-buddy
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3 (>= 3.9)
+Installed-Size: @SIZE@
+Maintainer: Prepper's Buddy <preppers-buddy@example.invalid>
+Description: Offline survival and first aid helper
+ Prepper's Buddy answers survival and first aid questions with no internet,
+ using a field guide, an offline encyclopedia and a small AI that runs on
+ your computer. The first time it opens it asks to download the AI once
+ (0.5 to 1.6 GB). After that everything works offline.

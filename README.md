@@ -6,13 +6,14 @@ It works in two steps. First it searches a hand-written field guide (25 pages) a
 
 ## Getting started
 
-Download PreppersBuddy.zip from the website (or build it, see below), unzip it, and open the START HERE file for your device:
+Get the download for your device from the website (or build them, see below):
 
-- Windows: double-click `START HERE - Windows.bat`
-- Linux: double-click `START HERE - Linux.sh` and pick Run, or run `sh "START HERE - Linux.sh"`
-- Android: open `START HERE - Android phone.txt`
+- Windows 10 or 11: `PreppersBuddy-Setup-Windows.exe`. Open it, click Next, pick Smart or Fast AI, click Install. It downloads Python and the AI, then opens the app. If Windows says "Windows protected your PC", click More info, then Run anyway (the installer isn't code-signed yet).
+- Linux Mint, Ubuntu, Debian: `PreppersBuddy-Linux.deb`. Double-click it and click Install Package. Open Prepper's Buddy from the app menu and tap Install and Download on the welcome screen once.
+- Android: open the phone app (`/app/` on the website) in Chrome, tap Download next to Fast AI, then tap Add to home screen. The AI runs inside the phone's browser and works with no signal after that. No files to unzip.
+- No install at all: `PreppersBuddy-Portable.zip` runs from a folder on Linux, or on Android through Termux.
 
-The first time, a welcome screen opens. Press Install and Download there. It needs internet once (about 0.5 to 1.6 GB), then everything works offline.
+Setup needs internet once (about 0.5 to 1.6 GB), then everything works offline.
 
 ## Fast and Smart
 
@@ -29,8 +30,9 @@ On a 4-core computer with no GPU, the guide shows up in about 15 ms. Fast starts
 - `app/data/field_notes.md` is the field guide. Edit it, then rebuild the pack.
 - `app/build_pack.py` turns the field guide and Wikipedia text into `app/data/pack.json.gz`.
 - `build/fetch_wiki.py` downloads the articles listed in `build/titles.txt`.
-- `build/make_zip.py` makes the download zip, `docs/PreppersBuddy.zip`.
-- `docs/` is the website.
+- `installers/` builds the three downloads into `docs/downloads/`: the Windows setup wizard (NSIS), the Linux .deb and the portable zip.
+- `phone/` is the phone web app: the same screen, plus `engine.js`, which does the search and runs the AI in the browser with [wllama](https://github.com/ngxson/wllama) (llama.cpp for the web, MIT license). `sw.js` keeps it on the phone for offline use.
+- `docs/` is the website, with the phone app in `docs/app/`.
 - `tests/` has the 14 test questions and the timing script.
 
 Rebuild the knowledge pack after editing the field guide:
@@ -46,18 +48,31 @@ Add articles from your own Wikipedia .zim file (`pip install libzim` first):
 python build_pack.py --zim yourwiki.zim --titles titles.txt --wiki data/wiki.json
 ```
 
-Run it without the launchers:
+Run it without installing:
 
 ```
 cd app
 python buddy.py           # opens the app window
 python buddy.py --lan     # lets a phone on the same Wi-Fi connect too
 python buddy.py --fast    # use the smallest model
+python buddy.py --setup smart   # install the AI engine and Smart AI from a terminal
 ```
+
+## Building the downloads
+
+On Linux (needs `sudo apt install nsis` for the Windows installer):
+
+```
+python3 installers/make_installers.py
+```
+
+That writes `PreppersBuddy-Setup-Windows.exe`, `PreppersBuddy-Linux.deb` and `PreppersBuddy-Portable.zip` into `docs/downloads/`, and the phone app into `docs/app/`. Commit them after you change the app.
+
+The phone app needs the site to be on https (GitHub Pages is), because phones only keep web apps for offline use from https sites.
 
 ## The website
 
-The website is in `docs/`, with the download zip next to it. To put it online, go to the repo's Settings, then Pages, and pick "Deploy from a branch" with your main branch and the `/docs` folder. The Download button links to `docs/PreppersBuddy.zip`, so after you change the app, run `python build/make_zip.py` and commit the new zip.
+The website is in `docs/`, with the downloads in `docs/downloads/`. To put it online, go to the repo's Settings, then Pages, and pick "Deploy from a branch" with your main branch and the `/docs` folder. The Download button picks the right file for the visitor's computer.
 
 ## Not a doctor
 
@@ -65,4 +80,4 @@ For serious injuries get real medical help as soon as you can. Answers come from
 
 ## Credits
 
-Wikipedia text is CC BY-SA 4.0. Qwen2.5 models are Apache 2.0.
+Wikipedia text is CC BY-SA 4.0. Qwen2.5 models are Apache 2.0. wllama is MIT.

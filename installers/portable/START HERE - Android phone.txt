@@ -1,9 +1,11 @@
 PREPPER'S BUDDY ON AN ANDROID PHONE
 
-Easiest: use it through your PC
-1. On your PC, double-click "Phone over Wi-Fi (Windows).bat" (Linux: sh "START HERE - Linux.sh" --lan).
-2. It shows an address like http://192.168.1.20:8090. Open that in Chrome on your phone (same Wi-Fi).
-3. In Chrome tap the menu, then "Add to Home screen". Now it opens like an app.
+Easiest: use it through your PC (a few taps)
+1. Install Prepper's Buddy on your PC (Windows setup or Linux .deb).
+2. On the PC open "Prepper's Buddy for phone (Wi-Fi)" from the Start menu or app menu.
+   It shows an address like http://192.168.1.20:8090
+3. Open that address in Chrome on your phone (same Wi-Fi).
+4. In Chrome tap the menu, then "Add to Home screen". Now it opens like an app.
 
 On the phone by itself (works with no PC and no signal)
 1. Install Termux from F-Droid (the Play Store version is outdated).

@@ -46,6 +46,7 @@ label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px}
 .row button{white-space:nowrap}
 .pb{height:6px;background:#10140d;border-radius:4px;overflow:hidden;margin-top:6px}.pb i{display:block;height:100%;background:var(--acc);width:0}
 .err{color:#ff8a6a;font-size:13px}
+#install{width:100%;margin-top:12px;padding:12px;border-radius:12px;font-weight:700}
 #go{width:100%;margin-top:12px;background:var(--acc);color:#1a1405;border:none;font-weight:700;padding:12px;border-radius:12px}
 </style>
 </head>
@@ -60,6 +61,7 @@ label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px}
   </ol>
   <div class="hello">One-time setup (needs internet once, then it all works offline):</div>
   <div id="rows"></div>
+  <button id="install" style="display:none">Add to home screen</button>
   <button id="go">Start asking</button>
 </div></div>
 <div id="app">
@@ -170,6 +172,29 @@ const SETUP_ITEMS = [
   ["smart", "Smart AI model", "1.1 GB. Better answers, a bit slower"],
 ];
 
+// In the phone web app the AI runs in the browser, so there's nothing to install.
+if (window.BUDDY_IN_BROWSER) {
+  SETUP_ITEMS[0] = ["engine", "AI engine", "Built in, runs in this phone's browser"];
+  SETUP_ITEMS[2] = ["smart", "Smart AI model", "1.1 GB. Better answers, slower. For phones with 6 GB+ memory"];
+  $("#quit").style.display = "none";
+}
+
+// The phone's "Add to home screen" prompt, so it opens like an app.
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+  $("#install").style.display = "";
+});
+$("#install").onclick = () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  installPrompt.userChoice.finally(() => {
+    installPrompt = null;
+    $("#install").style.display = "none";
+  });
+};
+
 let pollTimer = null;
 
 function drawSetup(status) {
@@ -204,8 +229,10 @@ function drawSetup(status) {
           + progress + error + "</div>" + rightSide + "</div>";
   }
 
-  html += '<div class="row"><div class="t">Python<small>' + escapeHtml(status.python)
-        + '</small></div><span class="ok">Ready</span></div>';
+  if (status.python) {
+    html += '<div class="row"><div class="t">Python<small>' + escapeHtml(status.python)
+          + '</small></div><span class="ok">Ready</span></div>';
+  }
 
   setupRows.innerHTML = html;
 
