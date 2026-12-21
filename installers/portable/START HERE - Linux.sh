@@ -1,5 +1,4 @@
 #!/bin/sh
-# Prepper's Buddy for Linux (Mint, Ubuntu, Debian). Double-click and pick "Run", or run: sh "START HERE - Linux.sh"
 cd "$(dirname "$0")/app" || exit 1
 if [ ! -d .venv ]; then
   python3 -m venv .venv 2>/dev/null || echo "Tip: sudo apt install python3-venv lets the app install its AI engine itself."

@@ -1,11 +1,9 @@
-# AI models are big, the app downloads them on first run
 *.gguf
+*.zq2
 *.part
 
-# llama.cpp programs the app downloads into app/bin
 app/bin/
 
-# Python
 .venv/
 __pycache__/
 *.pyc

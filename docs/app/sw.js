@@ -1,10 +1,5 @@
-// Prepper's Buddy phone app: keeps the app on the phone so it opens with no signal.
-// (The AI model itself is saved separately by wllama, in the browser's file storage.)
-//
-// It also adds two headers to the app's own files. They let the AI use all of the
-// phone's CPU cores instead of one ("cross-origin isolation").
 
-const VERSION = "a28837bc9e";
+const VERSION = "74133cd512";
 const CACHE = "preppers-buddy-" + VERSION;
 const FILES = [
   "./",
@@ -15,6 +10,7 @@ const FILES = [
   "icon-192.png",
   "icon-512.png",
   "pack.json.gz",
+  "safety.json",
   "wllama/index.js",
   "wllama/wllama.wasm",
 ];
@@ -41,7 +37,6 @@ function withIsolationHeaders(response) {
 
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
-  // Model downloads from Hugging Face go straight through.
   if (url.origin !== location.origin || event.request.method !== "GET") return;
 
   event.respondWith(

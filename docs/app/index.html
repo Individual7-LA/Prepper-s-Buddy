@@ -24,6 +24,8 @@ select,button{font:inherit;color:var(--text);background:#232e1f;border:1px solid
 .a{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:12px 14px;margin-bottom:6px;white-space:pre-wrap}
 .card{border-left:3px solid var(--acc);background:#211f14;border-radius:8px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;font-size:15px}
 .card b{color:var(--acc)}
+.card.urgent{border-left-color:#e05a3a;background:#2a1712}
+.card.urgent b{color:#ff8a6a}
 .meta{color:var(--muted);font-size:12.5px;margin:2px 0 4px}
 details{margin:4px 0 10px;color:var(--muted);font-size:14px}
 details div{border-top:1px solid var(--line);padding:8px 0;white-space:pre-wrap}
@@ -52,35 +54,29 @@ label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px}
 </head>
 <body>
 <div id="setup"><div class="box">
-  <h2>Welcome to Prepper's Buddy</h2>
-  <div class="hello">How to use it:</div>
-  <ol>
-   <li>Type what's going on, like "My car is out of gas and the power is out. How do I get to town?", or tap a ready-made question.</li>
-   <li>The matching field guide page shows up right away. Then the AI writes steps for your exact situation.</li>
-   <li>Pick Fast or Smart AI in the top bar. Tap ? any time to come back here.</li>
-  </ol>
-  <div class="hello">One-time setup (needs internet once, then it all works offline):</div>
+  <h2>Setup</h2>
+  <div class="hello">Once, needs internet.</div>
   <div id="rows"></div>
   <button id="install" style="display:none">Add to home screen</button>
-  <button id="go">Start asking</button>
+  <button id="go">Start</button>
 </div></div>
 <div id="app">
 <header>
   <img src="icon.svg" alt="">
   <h1>Prepper's Buddy</h1>
   <select id="model" title="Model"></select>
+  <button id="newchat" title="Start a new conversation">New</button>
   <button id="help" title="Setup and help">?</button>
   <button id="quit" title="Close the app">✕</button>
 </header>
 <div id="chat">
   <div class="hello">
     <h2>What's going on?</h2>
-    Ask anything. You get the field guide right away, then a step-by-step answer. Works with no internet.
   </div>
   <div class="chips" id="chips"></div>
 </div>
 <form id="f">
-  <textarea id="q" placeholder="e.g. My car is out of gas and the power is out. How do I get to town?"></textarea>
+  <textarea id="q" placeholder="What's happening?"></textarea>
   <button id="send">Ask</button>
 </form>
 </div>
@@ -112,14 +108,14 @@ function scrollToBottom() {
 // ---------- quick question buttons
 
 const quickQuestions = [
-  "How do I make water safe to drink?",
   "Power is out. What do I do first?",
-  "How do I get to town with no gas?",
-  "How do I avoid raiders?",
-  "How do I stop heavy bleeding?",
   "How do I stay warm with no heat?",
-  "How do I signal for help?",
-  "What goes in a bug-out bag?",
+  "How do I make water safe to drink?",
+  "What do I do in a tornado?",
+  "A blizzard is coming. How do we get ready?",
+  "How do I stop heavy bleeding?",
+  "What goes in an emergency kit?",
+  "Can I eat wild mushrooms?",
 ];
 
 for (const question of quickQuestions) {
@@ -133,16 +129,22 @@ for (const question of quickQuestions) {
 
 // ---------- the model picker
 
+let quitToken = null;   // closing the app needs the code the app gives its own page
+
 function friendlyModelName(fileName) {
+  if (/prepperbuddy.*\.zq2$/i.test(fileName)) return "Buddy (zfq)";
+  if (/prepperbuddy/i.test(fileName)) return "Buddy";
   if (/0\.5b|0\.6b/i.test(fileName)) return "Fast";
   if (/1\.5b|1b|1\.7b/i.test(fileName)) return "Smart";
-  return fileName.replace(".gguf", "");
+  if (/3b|4b/i.test(fileName)) return "Best";
+  return fileName.replace(/\.(gguf|zq2)$/, "");
 }
 
 function loadModels() {
   fetch("api/info")
     .then(response => response.json())
     .then(info => {
+      quitToken = info.token;
       const picker = $("#model");
       picker.innerHTML = "";
 
@@ -168,15 +170,13 @@ const setupRows = $("#rows");
 
 const SETUP_ITEMS = [
   // [key, name, description]
-  ["engine", "AI engine", "Runs the AI on this device"],
-  ["fast", "Fast AI model", "0.5 GB. Best for phones and slow PCs"],
-  ["smart", "Smart AI model", "1.1 GB. Better answers, a bit slower"],
+  ["engine", "AI engine", ""],
+  ["buddy", "Buddy AI", "1.1 GB, trained on the field guide"],
 ];
 
 // In the phone web app the AI runs in the browser, so there's nothing to install.
 if (window.BUDDY_IN_BROWSER) {
-  SETUP_ITEMS[0] = ["engine", "AI engine", "Built in, runs in this phone's browser"];
-  SETUP_ITEMS[2] = ["smart", "Smart AI model", "1.1 GB. Better answers, slower. For phones with 6 GB+ memory"];
+  SETUP_ITEMS.shift();   // the engine is built in
   $("#quit").style.display = "none";
 }
 
@@ -230,15 +230,11 @@ function drawSetup(status) {
           + progress + error + "</div>" + rightSide + "</div>";
   }
 
-  if (status.python) {
-    html += '<div class="row"><div class="t">Python<small>' + escapeHtml(status.python)
-          + '</small></div><span class="ok">Ready</span></div>';
-  }
 
   setupRows.innerHTML = html;
 
   const allSetUp = status.engine && status.any_model;
-  $("#go").textContent = allSetUp ? "Start asking" : "Start asking (guide only until setup is done)";
+  $("#go").textContent = allSetUp ? "Start" : "Start (guide only for now)";
 
   // While something downloads, check on it every second.
   const somethingRunning = Object.values(status.jobs).some(job => job.state === "running");
@@ -295,7 +291,7 @@ checkSetup();
 
 $("#quit").onclick = () => {
   if (confirm("Close Prepper's Buddy?")) {
-    fetch("api/quit");
+    fetch("api/quit", { method: "POST", headers: { "X-Buddy-Token": quitToken || "" } });
     setTimeout(() => window.close(), 300);
   }
 };
@@ -321,10 +317,18 @@ $("#f").onsubmit = event => {
 // ---------- asking a question
 
 function sourceLabel(source) {
-  return source.s === "note" ? "Field guide: " : "Wikipedia: ";
+  return "Field guide: ";
 }
 
 let busy = false;
+
+// The last few questions and answers, so follow-ups like "no, he ran off" make sense.
+let history = [];
+
+$("#newchat").onclick = () => {
+  history = [];
+  chat.querySelectorAll(".q, .a, .card, .meta, details").forEach(element => element.remove());
+};
 
 async function ask(question) {
   if (busy) return;
@@ -348,12 +352,13 @@ async function ask(question) {
 
   let answerText = "";
   let gotFirstWord = false;
+  let shownCard = null;
 
   try {
     const response = await fetch("api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q: question, model, searchOnly: !model }),
+      body: JSON.stringify({ q: question, model, searchOnly: !model, history: history.slice(-3) }),
     });
 
     // The server streams back events separated by a blank line:
@@ -377,18 +382,19 @@ async function ask(question) {
         const kind = rawEvent.match(/^event: (\w+)/)[1];
         const data = JSON.parse(rawEvent.slice(rawEvent.indexOf("data: ") + 6));
 
-        if (kind === "sources") {
-          // Show the best field guide page right away, before the AI answers.
-          const fieldNotes = data.filter(source => source.s === "note");
-          const best = fieldNotes[0] || data[0];
+        if (kind === "card") {
+          // An emergency card: the right first steps, shown instantly.
+          const card = addDiv("card urgent", "", guideBox);
+          card.innerHTML = "<b>" + escapeHtml(data.title) + "</b>\n" + escapeHtml(data.text);
+          if (data.kind === "refuse") answerBox.remove();
+          shownCard = data.title;
 
-          if (best) {
-            let text = best.x;
-            if (model) {
-              text = best.x.slice(0, 600) + (best.x.length > 600 ? "…" : "");
-            }
+        } else if (kind === "sources") {
+          // The guide pages the answer is based on, folded away under the answer.
+          // In "Guide only" mode (no AI) the best page is shown open instead.
+          if (!model && !shownCard && data[0]) {
             const card = addDiv("card", "", guideBox);
-            card.innerHTML = "<b>" + escapeHtml(sourceLabel(best)) + escapeHtml(best.t) + "</b>\n" + escapeHtml(text);
+            card.innerHTML = "<b>Field guide: " + escapeHtml(data[0].t) + "</b>\n" + escapeHtml(data[0].x);
           }
 
           sourcesList.innerHTML = "<summary>Sources (" + data.length + ")</summary>"
@@ -402,17 +408,20 @@ async function ask(question) {
             gotFirstWord = true;
           }
           answerText += data;
-          answerBox.textContent = answerText;
+          answerBox.textContent = answerText.replace(/\*\*/g, "");   // drop markdown bold marks
           scrollToBottom();
 
         } else if (kind === "done") {
           answerBox.classList.remove("cursor");
+          if (!answerText && answerBox.textContent === "Thinking…") answerBox.remove();
+          history.push({ q: question, a: answerText, card: data.card || null });
 
-          if (data.mode === "search") {
-            timingLine.textContent = "Instant answer from the guide (" + data.ms + " ms)" + (data.note ? " · " + data.note : "");
+          if (data.mode === "card") {
+            timingLine.textContent = "";
+          } else if (data.mode === "search") {
+            timingLine.textContent = "Field guide only (" + data.ms + " ms)" + (data.note ? " · " + data.note : "");
           } else {
-            timingLine.textContent = "Answered in " + (data.ms / 1000).toFixed(1) + "s"
-              + " · first words after " + (data.first_ms / 1000).toFixed(1) + "s";
+            timingLine.textContent = friendlyModelName(data.mode) + " AI · " + (data.ms / 1000).toFixed(1) + "s";
           }
         }
       }

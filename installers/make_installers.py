@@ -1,15 +1,6 @@
-"""Build the three Prepper's Buddy downloads into docs/downloads (the website's Download buttons link there):
-
-  PreppersBuddy-Setup-Windows.exe   setup wizard (needs: apt install nsis)
-  PreppersBuddy-Linux.deb           double-click to install on Mint/Ubuntu/Debian
-  PreppersBuddy-Portable.zip        unzip and run anywhere (also for Android/Termux)
-
-and the phone web app into docs/app (open it in Chrome on the phone, tap Add to home screen).
-
-Run:  python3 installers/make_installers.py   (on Linux: sudo apt install nsis first)
-"""
 import hashlib
 import os
+import sys
 import shutil
 import subprocess
 import zipfile
@@ -17,7 +8,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(HERE, "..", "app")
 OUT = os.path.join(HERE, "..", "docs", "downloads")
-SKIP = ("__pycache__", ".gguf", ".part")
+SKIP = ("__pycache__", ".gguf", ".zq2", ".part")
 
 
 def app_files():
@@ -30,7 +21,12 @@ def app_files():
 
 
 def build_windows():
+    lib = os.path.join(HERE, "windows", "lib")
+    shutil.rmtree(lib, ignore_errors=True)
+    shutil.copytree(os.path.join(HERE, "vendor", "common"), lib)
+    shutil.copytree(os.path.join(HERE, "vendor", "windows"), lib, dirs_exist_ok=True)
     subprocess.run(["makensis", "-V2", "PreppersBuddy.nsi"], cwd=os.path.join(HERE, "windows"), check=True)
+    shutil.rmtree(lib)
     shutil.move(os.path.join(HERE, "windows", "PreppersBuddy-Setup-Windows.exe"),
                 os.path.join(OUT, "PreppersBuddy-Setup-Windows.exe"))
 
@@ -42,6 +38,7 @@ def build_linux():
         target = os.path.join(root, "opt/preppers-buddy/app", rel)
         os.makedirs(os.path.dirname(target), exist_ok=True)
         shutil.copy(path, target)
+    shutil.copytree(os.path.join(HERE, "vendor", "common"), os.path.join(root, "opt/preppers-buddy/app/lib"))
     linux = os.path.join(HERE, "linux")
     places = {
         "preppers-buddy": "usr/bin/preppers-buddy",
@@ -82,8 +79,7 @@ def build_portable():
 
 
 def build_phone_app():
-    """The phone app is the same screen as the PC app, plus engine.js, which runs the
-    search and the AI inside the browser instead of in buddy.py."""
+    subprocess.run([sys.executable, os.path.join(HERE, "..", "build", "export_phone_safety.py")], check=True)
     phone = os.path.join(HERE, "..", "phone")
     target = os.path.join(HERE, "..", "docs", "app")
     shutil.rmtree(target, ignore_errors=True)
@@ -96,7 +92,6 @@ def build_phone_app():
     with open(os.path.join(target, "index.html"), "w", encoding="utf8") as f:
         f.write(page)
 
-    # A new version number whenever any file changes, so phones pick up updates.
     digest = hashlib.sha1()
     for folder, dirs, files in sorted(os.walk(target)):
         for name in sorted(files):
