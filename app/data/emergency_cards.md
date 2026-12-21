@@ -1,30 +1,5 @@
 # Emergency cards
 
-These cards show up instantly, before the AI says anything, when a question
-sounds like one of these situations. They're written by hand and follow
-standard first aid (Red Cross / American Heart Association level), so the
-first steps someone reads are always right, even if the AI gets confused.
-
-How a card is written:
-    ## Title
-    when:  words that trigger the card, separated by commas. A * on the end of a
-           word matches any ending (stab* = stab, stabbed, stabbing). Words in a
-           phrase have to come in that order, but other words can sit between them
-           ("ate mushroom" matches "ate a wild mushroom").
-    kind:  medical, threat, weather, mind, know or refuse
-    source: where the steps come from
-    numbered steps, most important first
-    ask:   up to two follow-up questions, split with |  (asked once only).
-           (skip if: words) after a question means don't ask it when the
-           person already said one of those words.
-
-Cards higher up the file win when more than one matches, so the most
-life-threatening ones come first.
-
-Cards whose title starts with + are add-ons. They add one line to a card of
-the kinds listed in "for:" when their words also show up.
-
-
 ## Thoughts of suicide (someone else)
 when: kill himself, kill herself, kill themselves, kill themself, suicid* friend, friend suicid*, end his life, end her life, end their life, going to hurt himself, going to hurt herself, wants to die
 kind: mind

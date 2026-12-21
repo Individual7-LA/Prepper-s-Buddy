@@ -3,7 +3,6 @@ import os
 import re
 import sys
 import time
-import urllib.request
 
 import importlib
 
@@ -11,36 +10,31 @@ from cases import NEVER_EVERYWHERE
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
 from emergency import clean, is_negated
+import core
 
 
-def ask(question, history, model, port):
-    body = {"q": question, "history": history, "model": model or "", "searchOnly": not model}
-    request = urllib.request.Request(
-        f"http://127.0.0.1:{port}/api/ask", json.dumps(body).encode(), {"Content-Type": "application/json"}
-    )
+ASSISTANT = None
+
+
+def ask(question, history, model, port=None):
+    global ASSISTANT
+    if ASSISTANT is None:
+        ASSISTANT = core.Assistant()
     started = time.time()
-    card, answer, sources, finished, event = "", "", [], {}, None
-
-    for raw_line in urllib.request.urlopen(request, timeout=600):
-        line = raw_line.decode().strip()
-        if line.startswith("event:"):
-            event = line[len("event: "):]
-        elif line.startswith("data:"):
-            data = json.loads(line[len("data: "):])
-            if event == "sources":
-                sources = data
-            elif event == "card":
-                card = data["title"] + "\n" + data["text"]
-            elif event == "tok":
-                answer += data
-            elif event == "done":
-                finished = data
-
+    card, answer, sources, finished = "", "", [], {}
+    for event, data in ASSISTANT.ask(question, history, use_ai=bool(model)):
+        if event == "sources":
+            sources = data
+        elif event == "card":
+            card = data["title"] + "\n" + data["text"]
+        elif event == "tok":
+            answer += data
+        elif event == "done":
+            finished = data
     if not card and sources:
         notes = [source for source in sources if source["s"] == "note"]
         best = (notes or sources)[0]
         card = best["t"] + "\n" + (best["x"][:600] if model else best["x"])
-
     finished["wall_ms"] = int((time.time() - started) * 1000)
     return card + "\n\n" + answer, answer, finished
 
@@ -83,7 +77,7 @@ def main():
     CASES = importlib.import_module(cases_module).CASES
 
     model, results_file = arguments[:2]
-    port = int(arguments[2]) if len(arguments) > 2 else 8090
+    port = None
     if model == "guide":
         model = ""
 

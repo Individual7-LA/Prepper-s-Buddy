@@ -1,9 +1,10 @@
 [Desktop Entry]
 Name=Prepper's Buddy
-Comment=Offline survival and first aid answers
+Comment=Offline survival, weather and first aid answers
 Exec=preppers-buddy
 Icon=preppers-buddy
 Terminal=false
 Type=Application
 Categories=Utility;Education;
 Keywords=survival;first aid;offline;emergency;
+StartupWMClass=preppers-buddy

@@ -1,3 +1,4 @@
 #!/bin/sh
-# Starts Prepper's Buddy (installed by the .deb). Models and the AI engine go in ~/.local/share/preppers-buddy
-exec /usr/bin/python3 /opt/preppers-buddy/app/buddy.py "$@"
+export QT_QPA_PLATFORM=xcb
+export PYTHONPATH=/opt/preppers-buddy/lib
+exec /usr/bin/python3 -s /opt/preppers-buddy/app/desktop.py "$@"
