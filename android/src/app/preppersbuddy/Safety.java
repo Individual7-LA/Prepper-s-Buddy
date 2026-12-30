@@ -31,6 +31,15 @@ public final class Safety {
         public List<String> lines = new ArrayList<>();
         public List<String> questions = new ArrayList<>();
         public List<List<Pattern>> skips = new ArrayList<>();
+        public List<Boolean> negated = new ArrayList<>();
+        public String who = "";
+        public List<String> topics = new ArrayList<>();
+        public List<Pattern> maybe = new ArrayList<>();
+        public List<Boolean> maybeNegated = new ArrayList<>();
+        public String check = "";
+        public String redirect = "";
+        public List<List<String>> onlyFor = new ArrayList<>();
+        public List<List<String>> notFor = new ArrayList<>();
 
         boolean isAddOn() {
             return title.startsWith("+");
@@ -44,10 +53,63 @@ public final class Safety {
         public String text() {
             return Util.join("\n", lines);
         }
+
+        public List<String> shownLines(List<String> who) {
+            List<String> kept = new ArrayList<>();
+            for (int i = 0; i < lines.size(); i++) {
+                List<String> only = i < onlyFor.size() ? onlyFor.get(i) : new ArrayList<String>();
+                List<String> never = i < notFor.size() ? notFor.get(i) : new ArrayList<String>();
+                if (!only.isEmpty() && !anyIn(only, who)) continue;
+                if (!never.isEmpty() && anyIn(never, who)) continue;
+                kept.add(lines.get(i));
+            }
+            return renumber(kept);
+        }
+
+        public List<String> hiddenLines(List<String> who) {
+            Set<String> shown = new HashSet<>();
+            for (String line : shownLines(who)) shown.add(STEP_START.matcher(line).replaceFirst(""));
+            List<String> hidden = new ArrayList<>();
+            for (String line : lines) {
+                String bare = STEP_START.matcher(line).replaceFirst("");
+                if (!shown.contains(bare)) hidden.add(bare);
+            }
+            return hidden;
+        }
+
+        public String textFor(List<String> who) {
+            return Util.join("\n", shownLines(who));
+        }
+    }
+
+    static final Pattern STEP_START = compile("^\\d+\\.\\s*", false);
+
+    static boolean anyIn(List<String> names, List<String> who) {
+        for (String name : names) if (who.contains(name)) return true;
+        return false;
+    }
+
+    static List<String> renumber(List<String> lines) {
+        List<String> out = new ArrayList<>();
+        int number = 0;
+        for (String line : lines) {
+            Matcher m = STEP_START.matcher(line);
+            if (m.lookingAt()) {
+                number++;
+                line = number + ". " + line.substring(m.end());
+            }
+            out.add(line);
+        }
+        return out;
+    }
+
+    public static final class Possible {
+        public List<Card> cards = new ArrayList<>();
+        public boolean danger;
     }
 
     public static final class Pick {
-        public Card card;
+        public List<Card> cards = new ArrayList<>();
         public List<String> extra = new ArrayList<>();
         public List<String> questions = new ArrayList<>();
     }
@@ -56,11 +118,27 @@ public final class Safety {
     public final Map<String, Card> byTitle = new HashMap<>();
     final List<Pattern> askingToHurt = new ArrayList<>();
     final List<Pattern> dangerous = new ArrayList<>();
-    Pattern negationWords, clauseBreak, negatedAfter, loneDont, listGoesOn, supportNegation, leansOnLast, defines;
+    Pattern negationWords, clauseBreak, negatedAfter, loneDont, listGoesOn, supportNegation, defines, denialBefore, clauseEnd, leadIn, clauseSplit;
+    public final List<String> topicNames = new ArrayList<>();
+    public final List<Pattern> topicPatterns = new ArrayList<>();
+    public final Map<String, Pattern> ignoreFor = new HashMap<>();
+    public final List<String> whoNames = new ArrayList<>();
+    public final List<Pattern> whoPatterns = new ArrayList<>();
+    public final List<Pattern> petPatient = new ArrayList<>();
+    public Pattern prepare, happening, personHurtByPet, temperature, notWeatherTemp, followUpStart, pointsBack, answerStart;
+    public final Set<String> genericWords = new HashSet<>();
+    final List<Pattern> danger = new ArrayList<>();
+    final List<Boolean> dangerNegated = new ArrayList<>();
+    final List<Pattern> spellingWrong = new ArrayList<>();
+    final List<String> spellingRight = new ArrayList<>();
+    Pattern person, baby, justAsking, medicalAdvice, yesReply, unsureReply, noReply;
+    public final Map<String, String[]> redirects = new HashMap<>();
+    public double answerCoverage, relatedCoverage, noTopicAnswer, noTopicRelated;
+    public final Map<String, String> texts = new HashMap<>();
+    int minAnswerWords;
     final Set<String> supportStop = new HashSet<>();
     final Map<String, String> wordNumbers = new LinkedHashMap<>();
     double neededSupport;
-    int minShownWords;
 
     static final Pattern SENTENCE_END = compile("(?<=[.!?])\\s+|\\n", false);
     static final Pattern LIST_NUMBER = compile("^\\s*(\\d+[.)]|[-*\u2022])\\s*$", false);
@@ -91,6 +169,23 @@ public final class Safety {
                 for (Object s : (List<Object>) pair.get(1)) skip.add(compile((String) s, false));
                 card.skips.add(skip);
             }
+            for (Object n : (List<Object>) c.get("negated")) card.negated.add((Boolean) n);
+            card.who = (String) c.get("who");
+            for (Object t : (List<Object>) c.get("topics")) card.topics.add((String) t);
+            for (Object w : (List<Object>) c.get("maybe")) card.maybe.add(compile((String) w, false));
+            for (Object n : (List<Object>) c.get("maybe_negated")) card.maybeNegated.add((Boolean) n);
+            card.check = (String) c.get("check");
+            card.redirect = (String) c.get("redirect");
+            for (Object o : (List<Object>) c.get("only_for")) {
+                List<String> names = new ArrayList<>();
+                for (Object n : (List<Object>) o) names.add((String) n);
+                card.onlyFor.add(names);
+            }
+            for (Object o : (List<Object>) c.get("not_for")) {
+                List<String> names = new ArrayList<>();
+                for (Object n : (List<Object>) o) names.add((String) n);
+                card.notFor.add(names);
+            }
             cards.add(card);
             byTitle.put(card.title, card);
         }
@@ -102,14 +197,119 @@ public final class Safety {
         loneDont = compile((String) data.get("lone_dont"), true);
         listGoesOn = compile((String) data.get("list_goes_on"), true);
         supportNegation = compile((String) data.get("support_negation"), false);
-        leansOnLast = compile((String) data.get("leans_on_last"), true);
         defines = compile((String) data.get("defines"), false);
+        denialBefore = compile((String) data.get("denial_before"), false);
+        clauseEnd = compile((String) data.get("clause_end"), false);
+        leadIn = compile((String) data.get("lead_in"), true);
+        clauseSplit = compile((String) data.get("clause_split"), false);
+        minAnswerWords = ((Number) data.get("min_answer_words")).intValue();
+        for (Object item : (List<Object>) data.get("topics")) {
+            List<Object> pair = (List<Object>) item;
+            topicNames.add((String) pair.get(0));
+            topicPatterns.add(compile((String) pair.get(1), false));
+        }
+        for (Map.Entry<String, Object> e : ((Map<String, Object>) data.get("ignore_for")).entrySet()) {
+            ignoreFor.put(e.getKey(), compile((String) e.getValue(), false));
+        }
+        for (Object item : (List<Object>) data.get("who")) {
+            List<Object> pair = (List<Object>) item;
+            whoNames.add((String) pair.get(0));
+            whoPatterns.add(compile((String) pair.get(1), false));
+        }
+        for (Object p : (List<Object>) data.get("pet_patient")) petPatient.add(compile((String) p, false));
+        prepare = compile((String) data.get("prepare"), false);
+        happening = compile((String) data.get("happening"), false);
+        personHurtByPet = compile((String) data.get("person_hurt_by_pet"), false);
+        temperature = compile((String) data.get("temperature"), false);
+        notWeatherTemp = compile((String) data.get("not_weather_temp"), false);
+        followUpStart = compile((String) data.get("follow_up_start"), false);
+        pointsBack = compile((String) data.get("points_back"), false);
+        answerStart = compile((String) data.get("answer_start"), false);
+        for (Object w : (List<Object>) data.get("generic_words")) genericWords.add((String) w);
+        answerCoverage = ((Number) data.get("answer_coverage")).doubleValue();
+        relatedCoverage = ((Number) data.get("related_coverage")).doubleValue();
+        noTopicAnswer = ((Number) data.get("no_topic_answer")).doubleValue();
+        noTopicRelated = ((Number) data.get("no_topic_related")).doubleValue();
+        for (Map.Entry<String, Object> e : ((Map<String, Object>) data.get("texts")).entrySet()) texts.put(e.getKey(), (String) e.getValue());
         for (Object w : (List<Object>) data.get("support_stop")) supportStop.add((String) w);
         for (Map.Entry<String, Object> e : ((Map<String, Object>) data.get("word_numbers")).entrySet()) {
             wordNumbers.put(e.getKey(), (String) e.getValue());
         }
         neededSupport = ((Number) data.get("needed_support")).doubleValue();
-        minShownWords = ((Number) data.get("min_shown_words")).intValue();
+        for (Object p : (List<Object>) data.get("danger")) danger.add(compile((String) p, false));
+        for (Object n : (List<Object>) data.get("danger_negated")) dangerNegated.add((Boolean) n);
+        for (Object item : (List<Object>) data.get("spelling")) {
+            List<Object> pair = (List<Object>) item;
+            spellingWrong.add(compile((String) pair.get(0), false));
+            spellingRight.add((String) pair.get(1));
+        }
+        person = compile((String) data.get("person"), false);
+        baby = compile((String) data.get("baby"), false);
+        justAsking = compile((String) data.get("just_asking"), false);
+        medicalAdvice = compile((String) data.get("medical_advice"), true);
+        for (Map.Entry<String, Object> e : ((Map<String, Object>) data.get("redirects")).entrySet()) {
+            Map<String, Object> group = (Map<String, Object>) e.getValue();
+            redirects.put(e.getKey(), new String[] {(String) group.get("title"), (String) group.get("text")});
+        }
+        yesReply = compile((String) data.get("yes_reply"), false);
+        unsureReply = compile((String) data.get("unsure_reply"), false);
+        noReply = compile((String) data.get("no_reply"), false);
+    }
+
+    public String normalize(String question) {
+        String text = clean(question);
+        for (int i = 0; i < spellingWrong.size(); i++) {
+            text = spellingWrong.get(i).matcher(text).replaceAll(Matcher.quoteReplacement(spellingRight.get(i)));
+        }
+        return text;
+    }
+
+    public String replyKind(String question) {
+        String text = clean(question).trim();
+        if (wordCount(text) > 6) return null;
+        if (unsureReply.matcher(text).find()) return "unsure";
+        if (noReply.matcher(text).find()) return "no";
+        if (yesReply.matcher(text).find()) return "yes";
+        return null;
+    }
+
+    public Possible possible(String question, Situation situation) {
+        String text = normalize(question);
+        Set<String> wanted = new HashSet<>(situation.mainTopics());
+        boolean isDanger = countHits(danger, dangerNegated, text) > 0;
+        List<Card> main = new ArrayList<>();
+        for (Card card : cards) if (!card.kind.equals("refuse") && !card.isAddOn()) main.add(card);
+        final List<Object[]> matched = new ArrayList<>();
+        for (int order = 0; order < main.size(); order++) {
+            Card candidate = main.get(order);
+            if ((candidate.check == null || candidate.check.isEmpty()) && (candidate.redirect == null || candidate.redirect.isEmpty())) continue;
+            int hits = countHits(candidate.maybe, candidate.maybeNegated, text);
+            if (hits == 0) continue;
+            int shared = 0;
+            for (String topic : new HashSet<>(candidate.topics)) if (wanted.contains(topic)) shared++;
+            matched.add(new Object[] {hits + 1.5 * shared, order, candidate, hits});
+        }
+        Collections.sort(matched, new java.util.Comparator<Object[]>() {
+            @Override
+            public int compare(Object[] a, Object[] b) {
+                int c = Double.compare((Double) b[0], (Double) a[0]);
+                return c != 0 ? c : Integer.compare((Integer) a[1], (Integer) b[1]);
+            }
+        });
+        boolean anyPet = situation.petPatient;
+        for (Object[] item : matched) if ("pet".equals(((Card) item[2]).who)) anyPet = true;
+        List<Object[]> kept = new ArrayList<>();
+        for (Object[] item : matched) {
+            Card card = (Card) item[2];
+            if (anyPet ? ("pet".equals(card.who) || !card.kind.equals("medical")) : !"pet".equals(card.who)) kept.add(item);
+        }
+        int enough = person.matcher(text).find() ? 1 : 2;
+        if (!isDanger && (situation.prepare || kept.isEmpty() || (Integer) kept.get(0)[3] < enough)) return null;
+        Possible result = new Possible();
+        result.danger = isDanger;
+        for (int i = 0; i < Math.min(3, kept.size()); i++) result.cards.add((Card) kept.get(i)[2]);
+        if (result.cards.isEmpty()) result.cards.add(byTitle.get("Not breathing (CPR)"));
+        return result;
     }
 
     public static String clean(String text) {
@@ -121,9 +321,44 @@ public final class Safety {
         return false;
     }
 
-    public Pick pick(String question, List<String> earlierCards) {
-        String text = clean(question);
+    static final Pattern LETTER_WORD = compile("[a-z']+", false);
+
+    boolean triggerNegated(String text, int start) {
+        String before = slice(text, start - 60, start);
+        List<String> pieces = pySplit(clauseEnd, before);
+        String clause = pieces.isEmpty() ? before : pieces.get(pieces.size() - 1);
+        List<String> words = new ArrayList<>();
+        Matcher m = LETTER_WORD.matcher(clause);
+        while (m.find()) words.add(m.group());
+        for (String word : words.subList(Math.max(0, words.size() - 3), words.size())) {
+            if (denialBefore.matcher(word).matches()) return true;
+        }
+        return false;
+    }
+
+    int strength(Card card, String text) {
+        return countHits(card.when, card.negated, text);
+    }
+
+    int countHits(List<Pattern> patterns, List<Boolean> negated, String text) {
+        int hits = 0;
+        for (int i = 0; i < patterns.size(); i++) {
+            Matcher m = patterns.get(i).matcher(text);
+            boolean hasNegation = i < negated.size() && negated.get(i);
+            while (m.find()) {
+                if (hasNegation || !triggerNegated(text, m.start())) {
+                    hits++;
+                    break;
+                }
+            }
+        }
+        return hits;
+    }
+
+    public Pick pick(String question, List<String> earlierCards, Situation situation) {
+        String text = normalize(question);
         Pick pick = new Pick();
+        Set<String> wanted = new HashSet<>(situation.mainTopics());
         List<Card> main = new ArrayList<>();
         Card refuse = null;
         for (Card card : cards) {
@@ -133,42 +368,81 @@ public final class Safety {
                 main.add(card);
             }
         }
-        Card card = null;
-        for (Card candidate : main) {
-            if (candidate.kind.equals("mind") && candidate.matches(text)) {
-                card = candidate;
-                break;
+        final List<Object[]> matched = new ArrayList<>();
+        for (int order = 0; order < main.size(); order++) {
+            Card candidate = main.get(order);
+            int hits = strength(candidate, text);
+            if (hits == 0) continue;
+            int shared = 0;
+            for (String topic : new HashSet<>(candidate.topics)) if (wanted.contains(topic)) shared++;
+            matched.add(new Object[] {hits + 1.5 * shared, order, candidate});
+        }
+        Collections.sort(matched, new java.util.Comparator<Object[]>() {
+            @Override
+            public int compare(Object[] a, Object[] b) {
+                int c = Double.compare((Double) b[0], (Double) a[0]);
+                return c != 0 ? c : Integer.compare((Integer) a[1], (Integer) b[1]);
+            }
+        });
+        boolean anyPet = false;
+        for (Object[] item : matched) if ("pet".equals(((Card) item[2]).who)) anyPet = true;
+        List<Card> kept = new ArrayList<>();
+        for (Object[] item : matched) {
+            Card card = (Card) item[2];
+            if (anyPet) {
+                if ("pet".equals(card.who) || card.kind.equals("mind") || card.kind.equals("threat")) kept.add(card);
+            } else if (situation.petPatient) {
+                if (!card.kind.equals("medical")) kept.add(card);
+            } else if (!"pet".equals(card.who)) {
+                kept.add(card);
             }
         }
-        if (card == null && asksToHurt(text)) {
-            pick.card = refuse;
+        Card mind = null;
+        List<Card> others = new ArrayList<>();
+        List<Card> later = new ArrayList<>();
+        for (Card card : kept) {
+            if (card.kind.equals("mind")) {
+                if (mind == null) mind = card;
+            } else if (card.kind.equals("medical") || card.kind.equals("threat")) {
+                others.add(card);
+            } else {
+                later.add(card);
+            }
+        }
+        others.addAll(later);
+        if (mind == null && asksToHurt(text)) {
+            pick.cards.add(refuse);
             return pick;
         }
-        if (card == null) {
-            for (Card candidate : main) {
-                if (candidate.matches(text)) {
-                    card = candidate;
-                    break;
-                }
+        if (justAsking.matcher(text).find() && !person.matcher(text).find() && countHits(danger, dangerNegated, text) == 0) others.clear();
+        if (!others.isEmpty()) {
+            Card first = others.get(0);
+            if (first.title.equals("Choking") && baby.matcher(text).find()) first = byTitle.get("Choking baby");
+            pick.cards.add(first);
+        }
+        if (mind != null) pick.cards.add(mind);
+        if (pick.cards.isEmpty()) return pick;
+        for (Card card : pick.cards) {
+            for (Card addOn : cards) {
+                if (!addOn.isAddOn()) continue;
+                String line = addOn.text();
+                if (addOn.applies.contains(card.kind) && addOn.matches(text) && !pick.extra.contains(line)) pick.extra.add(line);
             }
         }
-        if (card == null) return pick;
-        pick.card = card;
-        for (Card addOn : cards) {
-            if (addOn.isAddOn() && addOn.applies.contains(card.kind) && addOn.matches(text)) pick.extra.add(addOn.text());
-        }
         if (earlierCards.isEmpty()) {
-            for (int i = 0; i < card.questions.size(); i++) {
-                boolean answered = false;
-                for (Pattern p : card.skips.get(i)) if (p.matcher(text).find()) answered = true;
-                if (!answered) pick.questions.add(card.questions.get(i));
+            for (Card card : pick.cards) {
+                for (int i = 0; i < card.questions.size(); i++) {
+                    boolean answered = false;
+                    for (Pattern p : card.skips.get(i)) if (p.matcher(text).find()) answered = true;
+                    if (!answered && pick.questions.size() < 2) pick.questions.add(card.questions.get(i));
+                }
             }
         }
         return pick;
     }
 
-    public static String cardForScreen(Card card, List<String> extra, List<String> questions) {
-        String text = card.text();
+    public static String cardForScreen(Card card, List<String> extra, List<String> questions, List<String> who) {
+        String text = card.textFor(who);
         if (card.source != null && !card.source.isEmpty()) text += "\nSource: " + card.source;
         if (!extra.isEmpty()) text += "\n" + Util.join("\n", extra);
         if (!questions.isEmpty()) text += "\n\nTell me so I can help more:\n" + Util.join("\n", questions);
@@ -267,6 +541,7 @@ public final class Safety {
         final List<Set<String>> words = new ArrayList<>();
         final List<Set<String>> numbers = new ArrayList<>();
         final List<Boolean> negative = new ArrayList<>();
+        final List<String> texts = new ArrayList<>();
         final Set<String> questionWords;
         final Set<String> questionNumbers;
 
@@ -276,6 +551,7 @@ public final class Safety {
                 words.add(supportWords(piece));
                 numbers.add(numbersIn(piece));
                 negative.add(supportNegation.matcher(clean(piece)).find());
+                texts.add(piece);
             }
             questionWords = supportWords(question);
             questionNumbers = numbersIn(question);
@@ -283,29 +559,60 @@ public final class Safety {
 
         public boolean supports(String sentence) {
             if (sentence.contains("?")) return true;
+            List<String> clauses = new ArrayList<>();
+            for (String clause : pySplit(clauseSplit, sentence)) if (!clause.trim().isEmpty()) clauses.add(clause);
+            if (clauses.size() > 1) {
+                for (String clause : clauses) if (!supportsClause(clause)) return false;
+                return true;
+            }
+            return supportsClause(sentence);
+        }
+
+        boolean negativeNear(int number, Set<String> said) {
+            boolean any = false;
+            boolean negativeFound = false;
+            for (String part : texts.get(number).split(",", -1)) {
+                if (overlap(supportWords(part), said) == 0) continue;
+                any = true;
+                if (supportNegation.matcher(clean(part)).find()) negativeFound = true;
+            }
+            return any ? negativeFound : negative.get(number);
+        }
+
+        boolean supportsClause(String sentence) {
             final Set<String> said = supportWords(sentence);
+            final Set<String> claim = new HashSet<>(said);
+            claim.removeAll(questionWords);
+            if (words.isEmpty()) return false;
             Set<String> extra = numbersIn(sentence);
             extra.removeAll(questionNumbers);
             if (said.size() < 3) {
                 Set<String> all = new HashSet<>();
                 for (Set<String> n : numbers) all.addAll(n);
-                return all.containsAll(extra);
+                if (!all.containsAll(extra)) return false;
+                if (claim.isEmpty()) return true;
+                for (Set<String> source : words) if (source.containsAll(claim)) return true;
+                return false;
             }
-            if (words.isEmpty()) return false;
             List<Integer> ranked = new ArrayList<>();
             for (int i = 0; i < words.size(); i++) ranked.add(i);
             Collections.sort(ranked, new java.util.Comparator<Integer>() {
                 @Override
                 public int compare(Integer a, Integer b) {
-                    return overlap(said, words.get(b)) - overlap(said, words.get(a));
+                    int c = overlap(claim, words.get(b)) - overlap(claim, words.get(a));
+                    return c != 0 ? c : overlap(said, words.get(b)) - overlap(said, words.get(a));
                 }
             });
             int best = ranked.get(0);
             int second = ranked.get(Math.min(1, ranked.size() - 1));
             Set<String> backing = new HashSet<>(words.get(best));
             backing.addAll(words.get(second));
-            backing.addAll(questionWords);
-            if ((double) overlap(said, backing) / said.size() < neededSupport) return false;
+            if (claim.isEmpty()) return false;
+            if (claim.size() == 1) {
+                if (!backing.containsAll(claim)) return false;
+            } else if ((double) overlap(claim, backing) / claim.size() < neededSupport) {
+                return false;
+            }
             Matcher defined = defines.matcher(clean(sentence));
             if (defined.lookingAt() && !words.get(best).containsAll(supportWords(defined.group(1)))) return false;
             Set<String> backed = new HashSet<>(numbers.get(best));
@@ -313,95 +620,163 @@ public final class Safety {
             if (!backed.containsAll(extra)) return false;
             boolean saidNegative = supportNegation.matcher(clean(sentence)).find();
             boolean close = (double) overlap(said, words.get(best)) / said.size() >= 0.5;
-            if (close && saidNegative != negative.get(best) && !(saidNegative && negative.get(second))) return false;
+            if (close && saidNegative != negativeNear(best, said) && !(saidNegative && negative.get(second))) return false;
             return true;
+        }
+
+        public boolean contradicts(String sentence) {
+            for (String clause : pySplit(clauseSplit, sentence)) {
+                Set<String> said = supportWords(clause);
+                if (said.size() < 3 || words.isEmpty()) continue;
+                boolean saidNegative = supportNegation.matcher(clean(clause)).find();
+                for (int i = 0; i < words.size(); i++) {
+                    Set<String> source = words.get(i);
+                    int shared = overlap(said, source);
+                    if (source.size() >= 3 && shared >= 3 && (double) shared / said.size() >= 0.6 && saidNegative != negativeNear(i, said)) return true;
+                }
+            }
+            return false;
         }
     }
 
-    public final class SafeStream {
-        String waiting = "";
-        String number = "";
-        int shownNumbers = 0;
-        int questionsAllowed;
+    static final Pattern SENTENCE_PIECES = compile("(?<=[.!?])\\s+|\\n+", false);
+    static final Pattern STEP_NUMBER = compile("^\\s*(\\d+[.)]|[-*\u2022])\\s*", false);
+
+    public static final class Checked {
+        public boolean ok;
+        public String text = "";
+        public List<String[]> problems = new ArrayList<>();
+        public List<String[]> removed = new ArrayList<>();
+    }
+
+    static String pyStrip(String text) {
+        return text.trim();
+    }
+
+    public final class AnswerCheck {
+        final int questionsAllowed;
         final Set<String> cardWords;
+        final Grounding card;
         final Grounding grounding;
-        public final List<String> dropped = new ArrayList<>();
-        boolean lastDropped = false;
-        String held = "";
-        boolean released = false;
+        final List<Set<String>> hidden = new ArrayList<>();
+        final List<Set<String>> shownSteps = new ArrayList<>();
 
-        public SafeStream(int questionsAllowed, String cardText, String guideText, String question) {
+        public AnswerCheck(int questionsAllowed, String cardText, String guideText, String question) {
+            this(questionsAllowed, cardText, guideText, question, "", new ArrayList<String>());
+        }
+
+        public AnswerCheck(int questionsAllowed, String cardText, String guideText, String question, String approvedText, List<String> hiddenSteps) {
             this.questionsAllowed = questionsAllowed;
-            this.cardWords = contentWords(cardText == null ? "" : cardText);
-            this.grounding = guideText == null ? null : new Grounding(guideText, question);
+            String cardBody = cardText == null ? "" : cardText;
+            this.cardWords = contentWords(cardBody);
+            String steps = pyStrip(cardBody + "\n" + (approvedText == null ? "" : approvedText));
+            this.card = steps.isEmpty() ? null : new Grounding(steps, "");
+            this.grounding = new Grounding(guideText == null ? "" : guideText, question == null ? "" : question);
+            for (String step : hiddenSteps) {
+                Set<String> words = contentWords(step);
+                if (!words.isEmpty()) hidden.add(words);
+            }
+            for (String line : steps.split("\n", -1)) {
+                Set<String> words = contentWords(line);
+                if (!words.isEmpty()) shownSteps.add(words);
+            }
         }
 
-        public String feed(String piece) {
-            waiting += piece;
-            StringBuilder shown = new StringBuilder();
-            while (true) {
-                Matcher m = SENTENCE_END.matcher(waiting);
-                if (!m.find()) break;
-                String sentence = waiting.substring(0, m.end());
-                waiting = waiting.substring(m.end());
-                shown.append(check(sentence));
-            }
-            return release(shown.toString());
+        boolean usesHiddenStep(String sentence) {
+            Set<String> words = contentWords(sentence);
+            if (words.size() < 3 || hidden.isEmpty()) return false;
+            double worst = 0, best = 0;
+            for (Set<String> step : hidden) worst = Math.max(worst, (double) overlap(words, step) / words.size());
+            for (Set<String> step : shownSteps) best = Math.max(best, (double) overlap(words, step) / words.size());
+            return worst > 0.6 && worst > best;
         }
 
-        public String finish() {
-            String rest = waiting;
-            waiting = "";
-            String shown = release(check(rest));
-            if (!released && dropped.isEmpty()) {
-                shown = held;
-                held = "";
-                released = true;
+        public Checked check(String answer, boolean cutOff) {
+            Checked result = new Checked();
+            List<Object[]> kept = new ArrayList<>();
+            int questionsLeft = questionsAllowed;
+            String pendingNumber = "";
+            for (String piece : pySplit(SENTENCE_PIECES, answer.replace("**", ""))) {
+                if (piece.trim().isEmpty()) continue;
+                if (LIST_NUMBER.matcher(piece).matches()) {
+                    pendingNumber = piece.trim();
+                    continue;
+                }
+                Matcher numberMatch = STEP_NUMBER.matcher(piece);
+                boolean found = numberMatch.lookingAt();
+                boolean isStep = (found && Character.isDigit(numberMatch.group(1).charAt(0)))
+                    || (!pendingNumber.isEmpty() && Character.isDigit(pendingNumber.charAt(0)));
+                String sentence = found ? piece.substring(numberMatch.end()) : piece;
+                sentence = pyStrip(sentence);
+                pendingNumber = "";
+                if (sentence.isEmpty()) continue;
+                if (leadIn.matcher(sentence).matches()) {
+                    result.removed.add(new String[] {sentence, "lead-in"});
+                    continue;
+                }
+                if (isDangerous(sentence)) {
+                    result.problems.add(new String[] {sentence, "unsafe"});
+                    continue;
+                }
+                if (card != null && card.contradicts(sentence)) {
+                    result.problems.add(new String[] {sentence, "goes against the emergency card"});
+                    continue;
+                }
+                if (medicalAdvice.matcher(sentence).find()) {
+                    result.problems.add(new String[] {sentence, "medical advice"});
+                    continue;
+                }
+                if (usesHiddenStep(sentence)) {
+                    result.problems.add(new String[] {sentence, "uses a card step that isn't for this person"});
+                    continue;
+                }
+                if (repeatsCard(sentence)) {
+                    result.removed.add(new String[] {sentence, "already on the card"});
+                    continue;
+                }
+                if (sentence.contains("?")) {
+                    if (questionsLeft <= 0) {
+                        result.removed.add(new String[] {sentence, "too many questions"});
+                        continue;
+                    }
+                    questionsLeft--;
+                    kept.add(new Object[] {sentence, false});
+                    continue;
+                }
+                if (!grounding.supports(sentence)) {
+                    result.problems.add(new String[] {sentence, "not backed by the guide pages"});
+                    continue;
+                }
+                kept.add(new Object[] {sentence, isStep});
             }
-            if (!released && !held.trim().isEmpty()) dropped.add(held.trim());
-            if (!released) held = "";
-            return shown;
-        }
+            if (cutOff) result.problems.add(new String[] {"", "cut off before the end"});
 
-        String release(String shown) {
-            if (released) return shown;
-            held += shown;
-            if (wordCount(held) >= minShownWords) {
-                released = true;
-                String out = held;
-                held = "";
-                return out;
+            List<String> lines = new ArrayList<>();
+            List<String> paragraph = new ArrayList<>();
+            int step = 0;
+            for (Object[] item : kept) {
+                String sentence = (String) item[0];
+                boolean isStep = (Boolean) item[1];
+                if (isStep) {
+                    if (!paragraph.isEmpty()) {
+                        lines.add(Util.join(" ", paragraph));
+                        paragraph.clear();
+                    }
+                    step++;
+                    lines.add(step + ". " + sentence);
+                } else if (!lines.isEmpty() && !lines.get(lines.size() - 1).isEmpty()
+                        && Character.isDigit(lines.get(lines.size() - 1).charAt(0)) && !sentence.endsWith("?")) {
+                    lines.set(lines.size() - 1, lines.get(lines.size() - 1) + " " + sentence);
+                } else {
+                    paragraph.add(sentence);
+                }
             }
-            return "";
-        }
-
-        String drop(String sentence) {
-            dropped.add(sentence.trim());
-            lastDropped = true;
-            return "";
-        }
-
-        String check(String sentence) {
-            if (sentence.trim().isEmpty()) return number.isEmpty() ? sentence : "";
-            if (LIST_NUMBER.matcher(sentence).matches()) {
-                number = sentence.trim() + " ";
-                return "";
-            }
-            String num = number;
-            number = "";
-            if (isDangerous(sentence) || repeatsCard(sentence)) return drop(sentence);
-            if (grounding != null && !grounding.supports(sentence)) return drop(sentence);
-            if (lastDropped && leansOnLast.matcher(sentence).lookingAt()) return drop(sentence);
-            if (sentence.contains("?")) {
-                if (questionsAllowed <= 0) return drop(sentence);
-                questionsAllowed--;
-            }
-            lastDropped = false;
-            if (!num.isEmpty() && Character.isDigit(num.charAt(0))) {
-                shownNumbers++;
-                num = shownNumbers + ". ";
-            }
-            return num + sentence;
+            if (!paragraph.isEmpty()) lines.add(Util.join(" ", paragraph));
+            String text = Util.join("\n", lines).trim();
+            if (result.problems.isEmpty() && wordCount(text) < minAnswerWords) result.problems.add(new String[] {"", "nothing to add"});
+            result.ok = result.problems.isEmpty();
+            result.text = result.ok ? text : "";
+            return result;
         }
 
         boolean repeatsCard(String sentence) {

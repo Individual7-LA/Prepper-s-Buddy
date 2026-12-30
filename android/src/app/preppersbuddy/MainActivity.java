@@ -22,7 +22,6 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -39,38 +38,32 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
 public class MainActivity extends Activity {
-    static final int BG = Color.parseColor("#12170f");
-    static final int PANEL = Color.parseColor("#1b2418");
-    static final int LINE = Color.parseColor("#2e3a28");
-    static final int TEXT = Color.parseColor("#e8eadf");
-    static final int MUTED = Color.parseColor("#9aa58d");
-    static final int ACCENT = Color.parseColor("#e0a43a");
-    static final int OK = Color.parseColor("#8fc16b");
-    static final int ASK_BG = Color.parseColor("#2a3624");
-    static final int CARD_BG = Color.parseColor("#211f14");
-    static final int URGENT_BG = Color.parseColor("#2a1712");
-    static final int URGENT_LINE = Color.parseColor("#e05a3a");
-    static final int URGENT_TITLE = Color.parseColor("#ff8a6a");
+    int BG, TEXT, GRAY, LINE, FIELD;
+    static final int GOLD = Color.parseColor("#e0a43a");
+    static final int ARROW = Color.parseColor("#1a1405");
+    boolean dark;
+
+    void pickColors() {
+        dark = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+            == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        BG = Color.parseColor(dark ? "#171613" : "#faf8f3");
+        TEXT = Color.parseColor(dark ? "#ece8df" : "#24211c");
+        GRAY = Color.parseColor(dark ? "#a09a8e" : "#6f6a60");
+        LINE = Color.parseColor(dark ? "#302d27" : "#e4dfd3");
+        FIELD = Color.parseColor(dark ? "#221f1b" : "#f1ede4");
+    }
 
     static final String MODEL_FILE = "prepperbuddy-1.7b-q4_k_m.gguf";
     static final String MODEL_URL = "https://huggingface.co/individual7-la/preppers-buddy/resolve/main/prepperbuddy-1.7b-q4_k_m.gguf";
     static final long MODEL_SIZE = 1107410624L;
     static final String MODEL_SHA256 = "f1571daaa2b4bcb9c28785118ba41338078c735497c39083889a7f1b37614f67";
 
-    static final String[] QUICK_QUESTIONS = {
-        "Power is out. What do I do first?",
-        "How do I stay warm with no heat?",
-        "How do I make water safe to drink?",
-        "What do I do in a tornado?",
-        "A blizzard is coming. How do we get ready?",
-        "How do I stop heavy bleeding?",
-        "What goes in an emergency kit?",
-        "Is food in the fridge safe after an outage?",
-    };
 
     static Assistant assistant;
     static Brain brain;
@@ -81,14 +74,15 @@ public class MainActivity extends Activity {
     final List<Guide.Turn> history = new ArrayList<>();
     LinearLayout chat;
     ScrollView scroll;
-    TextView state;
+    TextView statusLine;
+    TextView getButton;
+    String brainText = "";
+    static String downloadNote = "";
     EditText box;
     Button askButton;
-    Button newButton;
+    TextView newLink;
+    View current;
     boolean busy;
-    ProgressBar downloadBar;
-    TextView downloadText;
-    Button downloadButton;
 
     int dp(float value) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics());
@@ -112,19 +106,25 @@ public class MainActivity extends Activity {
         return t;
     }
 
-    Button button(String label, boolean primary) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setAllCaps(false);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        b.setTextColor(primary ? Color.parseColor("#1a1405") : TEXT);
-        if (primary) b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setBackground(shape(primary ? ACCENT : Color.parseColor("#232e1f"), 12, primary ? 0 : LINE));
-        b.setPadding(dp(16), dp(8), dp(16), dp(8));
-        b.setMinHeight(dp(44));
-        b.setMinimumHeight(dp(44));
-        b.setStateListAnimator(null);
-        return b;
+    ImageView logo(int size, LinearLayout into, LinearLayout.LayoutParams params) {
+        ImageView image = new ImageView(this);
+        image.setImageResource(R.drawable.logo);
+        params.width = dp(size);
+        params.height = dp(size);
+        into.addView(image, params);
+        return image;
+    }
+
+    TextView link(String label) {
+        TextView t = text(label, TEXT, 14, true);
+        t.setPaintFlags(t.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        t.setPadding(dp(12), dp(12), dp(12), dp(12));
+        return t;
+    }
+
+    void setAskEnabled(boolean on) {
+        askButton.setEnabled(on);
+        askButton.setAlpha(on ? 1f : 0.4f);
     }
 
     LinearLayout.LayoutParams wide(int top) {
@@ -136,8 +136,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        getWindow().setStatusBarColor(PANEL);
-        getWindow().setNavigationBarColor(PANEL);
+        pickColors();
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(BG);
+        if (!dark) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         LinearLayout page = new LinearLayout(this);
@@ -147,46 +149,45 @@ public class MainActivity extends Activity {
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.setBackgroundColor(PANEL);
-        top.setPadding(dp(14), dp(10), dp(14), dp(10));
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.logo);
-        top.addView(logo, new LinearLayout.LayoutParams(dp(30), dp(30)));
-        TextView name = text("Prepper's Buddy", TEXT, 18, true);
-        name.setPadding(dp(10), 0, 0, 0);
+        top.setBackgroundColor(BG);
+        top.setPadding(dp(20), 0, dp(8), 0);
+        logo(20, top, new LinearLayout.LayoutParams(0, 0));
+        TextView name = text("Prepper's Buddy", TEXT, 15, true);
+        name.setPadding(dp(8), 0, 0, 0);
         top.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        state = text("", MUTED, 13, false);
-        top.addView(state);
-        page.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        chat = new LinearLayout(this);
-        chat.setOrientation(LinearLayout.VERTICAL);
-        chat.setPadding(dp(14), dp(12), dp(14), dp(20));
-        scroll.addView(chat, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-
-        LinearLayout bottom = new LinearLayout(this);
-        bottom.setOrientation(LinearLayout.HORIZONTAL);
-        bottom.setGravity(Gravity.BOTTOM);
-        bottom.setBackgroundColor(PANEL);
-        bottom.setPadding(dp(10), dp(8), dp(10), dp(10));
-        newButton = button("New", false);
-        newButton.setOnClickListener(new View.OnClickListener() {
+        newLink = text("Start over", GRAY, 14, false);
+        newLink.setPadding(dp(12), dp(12), dp(12), dp(12));
+        newLink.setVisibility(View.GONE);
+        newLink.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 newConversation();
             }
         });
-        bottom.addView(newButton);
+        top.addView(newLink);
+        page.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
+
+        scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        chat = new LinearLayout(this);
+        chat.setOrientation(LinearLayout.VERTICAL);
+        chat.setPadding(dp(20), dp(12), dp(20), dp(16));
+        scroll.addView(chat, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+
+        LinearLayout bottom = new LinearLayout(this);
+        bottom.setOrientation(LinearLayout.HORIZONTAL);
+        bottom.setGravity(Gravity.CENTER_VERTICAL);
+        bottom.setBackground(shape(FIELD, 14, LINE));
+        bottom.setPadding(dp(10), dp(4), dp(6), dp(4));
         box = new EditText(this);
-        box.setHint("What's happening?");
-        box.setHintTextColor(MUTED);
+        box.setHint("Describe what's happening");
+        box.setHintTextColor(GRAY);
         box.setTextColor(TEXT);
         box.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        box.setBackground(shape(Color.parseColor("#10140d"), 12, LINE));
-        box.setPadding(dp(12), dp(10), dp(12), dp(10));
+        box.setBackground(null);
+        box.setMinHeight(dp(48));
+        box.setPadding(dp(10), dp(10), dp(10), dp(10));
         box.setMaxLines(4);
         box.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         box.setImeOptions(EditorInfo.IME_ACTION_SEND);
@@ -199,22 +200,39 @@ public class MainActivity extends Activity {
             }
         });
         LinearLayout.LayoutParams boxParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-        boxParams.leftMargin = dp(8);
-        boxParams.rightMargin = dp(8);
+        boxParams.rightMargin = dp(6);
         bottom.addView(box, boxParams);
-        askButton = button("Ask", true);
+        askButton = new Button(this);
+        askButton.setText("\u2191");
+        askButton.setContentDescription("Ask");
+        askButton.setTextColor(ARROW);
+        askButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        askButton.setTypeface(Typeface.DEFAULT_BOLD);
+        askButton.setPadding(0, 0, 0, 0);
+        askButton.setMinWidth(0);
+        askButton.setMinimumWidth(0);
+        askButton.setMinHeight(0);
+        askButton.setMinimumHeight(0);
+        askButton.setStateListAnimator(null);
+        askButton.setBackground(shape(GOLD, 10, 0));
         askButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 sendTyped();
             }
         });
-        bottom.addView(askButton);
-        page.addView(bottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        bottom.addView(askButton, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        LinearLayout.LayoutParams bottomParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bottomParams.setMargins(dp(16), dp(4), dp(16), dp(6));
+        page.addView(bottom, bottomParams);
+        TextView note = text("Covers disasters only. If someone is hurt or sick, call 911.", GRAY, 12, false);
+        note.setGravity(Gravity.CENTER_HORIZONTAL);
+        note.setPadding(dp(16), 0, dp(16), dp(10));
+        page.addView(note, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         setContentView(page);
         showWelcome();
-        setState(brain != null && brain.ready ? "Buddy AI ready" : "Guide only");
+        if (brain != null && brain.ready) setState("Buddy AI ready");
 
         new Thread(new Runnable() {
             @Override
@@ -232,9 +250,10 @@ public class MainActivity extends Activity {
     synchronized void loadAssistant() {
         if (assistant != null) return;
         try {
-            Guide guide = new Guide(Guide.readPages(readAsset("pack.bin", true)));
-            Safety safety = new Safety(readAsset("safety.json", false));
-            assistant = new Assistant(guide, safety);
+            String safetyJson = readAsset("safety.json", false);
+            Safety safety = new Safety(safetyJson);
+            Guide guide = new Guide(Guide.readPages(readAsset("pack.bin", true)), safety);
+            assistant = new Assistant(guide, safety, new Amounts(safetyJson));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -252,11 +271,27 @@ public class MainActivity extends Activity {
     }
 
     void setState(final String value) {
+        brainText = value;
+        refreshStatus();
+    }
+
+    String statusText() {
+        if (!brainText.isEmpty()) return brainText;
+        if (downloading || !downloadNote.isEmpty()) return downloadNote.isEmpty() ? "Downloading Buddy AI..." : downloadNote;
+        if (modelFile().length() == MODEL_SIZE) return "Works offline";
+        String text = "Works offline. Buddy AI (1.1 GB, Wi-Fi is best) can write answers for your situation.";
+        ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+        ((ActivityManager) getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(memory);
+        if (memory.totalMem < 3500L * 1024 * 1024) text += " This phone has less than 4 GB of memory, so it may not run.";
+        return text;
+    }
+
+    void refreshStatus() {
         ui.post(new Runnable() {
             @Override
             public void run() {
-                state.setText(value);
-                state.setTextColor("Buddy AI ready".equals(value) ? OK : MUTED);
+                if (statusLine != null) statusLine.setText(statusText());
+                if (getButton != null) getButton.setVisibility(modelFile().length() == MODEL_SIZE || downloading ? View.GONE : View.VISIBLE);
             }
         });
     }
@@ -311,79 +346,44 @@ public class MainActivity extends Activity {
             brain = started;
             setState("Buddy AI ready");
         } else {
-            setState("Guide only");
+            setState("Buddy AI couldn't start");
         }
         brainStarting = false;
     }
 
     void showWelcome() {
-        chat.addView(text("What's going on?", TEXT, 22, true), wide(4));
-        chat.addView(text("Ask about storms, power outages, cold, water, food, first aid or getting ready. "
-            + "Answers come from a field guide written from Ready.gov, FEMA, the National Weather Service, "
-            + "the CDC and the Red Cross, and work with no signal.", MUTED, 15, false), wide(6));
-        FlowLayout chips = new FlowLayout(this, dp(8));
-        for (final String question : QUICK_QUESTIONS) {
-            Button chip = button(question, false);
-            chip.setBackground(shape(Color.parseColor("#232e1f"), 18, LINE));
-            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-            chip.setMinHeight(dp(38));
-            chip.setMinimumHeight(dp(38));
-            chip.setPadding(dp(12), dp(6), dp(12), dp(6));
-            chip.setOnClickListener(new View.OnClickListener() {
+        chat.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 0);
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        logo(72, chat, lp);
+        TextView title = text("What's happening?", TEXT, 24, true);
+        title.setGravity(Gravity.CENTER_HORIZONTAL);
+        chat.addView(title, wide(14));
+        statusLine = text(statusText(), GRAY, 14, false);
+        statusLine.setGravity(Gravity.CENTER_HORIZONTAL);
+        chat.addView(statusLine, wide(10));
+        getButton = null;
+        if (modelFile().length() != MODEL_SIZE) {
+            getButton = link("Get Buddy AI");
+            getButton.setVisibility(downloading ? View.GONE : View.VISIBLE);
+            getButton.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    ask(question);
+                    startDownload();
                 }
             });
-            chips.addView(chip);
+            LinearLayout.LayoutParams p = fit(2);
+            p.gravity = Gravity.CENTER_HORIZONTAL;
+            chat.addView(getButton, p);
         }
-        chat.addView(chips, wide(12));
-        if (modelFile().length() != MODEL_SIZE) chat.addView(setupPanel(), wide(14));
-        chat.addView(text("In an emergency call 911 if you can. Prepper's Buddy is not a doctor and can be wrong.", MUTED, 12, false), wide(12));
-    }
-
-    View setupPanel() {
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackground(shape(PANEL, 14, LINE));
-        panel.setPadding(dp(16), dp(14), dp(16), dp(14));
-        panel.addView(text("Get Buddy AI", ACCENT, 16, true));
-        String note = "Buddy AI writes answers for your exact situation. It's a one-time 1.1 GB download (Wi-Fi is best), "
-            + "then it runs on this phone with no signal. Until then, answers come straight from the guide.";
-        ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
-        ((ActivityManager) getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(memory);
-        if (memory.totalMem < 3500L * 1024 * 1024) note += " This phone has less than 4 GB of memory, so Buddy AI may not run on it.";
-        panel.addView(text(note, MUTED, 14, false), wide(6));
-        downloadBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        downloadBar.setMax(1000);
-        downloadBar.setVisibility(View.GONE);
-        panel.addView(downloadBar, wide(10));
-        downloadText = text("", MUTED, 12, false);
-        downloadText.setVisibility(View.GONE);
-        panel.addView(downloadText, wide(4));
-        downloadButton = button(downloading ? "Downloading..." : "Download Buddy AI", true);
-        downloadButton.setEnabled(!downloading);
-        downloadButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startDownload();
-            }
-        });
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        p.topMargin = dp(10);
-        panel.addView(downloadButton, p);
-        return panel;
     }
 
     void startDownload() {
         if (downloading) return;
         downloading = true;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        downloadButton.setEnabled(false);
-        downloadButton.setText("Downloading...");
-        downloadBar.setVisibility(View.VISIBLE);
-        downloadText.setVisibility(View.VISIBLE);
-        downloadText.setText("Starting...");
+        downloadNote = "Downloading Buddy AI...";
+        refreshStatus();
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -399,15 +399,8 @@ public class MainActivity extends Activity {
                     @Override
                     public void run() {
                         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                        if (problem != null) {
-                            downloadText.setText(problem + " Check the connection and try again. It picks up where it stopped.");
-                            downloadButton.setEnabled(true);
-                            downloadButton.setText("Try again");
-                        } else {
-                            downloadBar.setProgress(1000);
-                            downloadText.setText("Done. Buddy AI is on this phone now and works with no signal.");
-                            downloadButton.setVisibility(View.GONE);
-                        }
+                        downloadNote = problem != null ? problem + " Check the connection and tap Get Buddy AI again. It picks up where it stopped." : "";
+                        refreshStatus();
                     }
                 });
                 if (problem == null) startBrain();
@@ -458,8 +451,8 @@ public class MainActivity extends Activity {
                 ui.post(new Runnable() {
                     @Override
                     public void run() {
-                        downloadBar.setProgress((int) (1000 * now / MODEL_SIZE));
-                        downloadText.setText((now >> 20) + " of " + (MODEL_SIZE >> 20) + " MB");
+                        downloadNote = "Downloading Buddy AI: " + (now >> 20) + " of " + (MODEL_SIZE >> 20) + " MB";
+                        refreshStatus();
                     }
                 });
             }
@@ -478,7 +471,9 @@ public class MainActivity extends Activity {
     void newConversation() {
         if (busy) return;
         history.clear();
+        current = null;
         chat.removeAllViews();
+        newLink.setVisibility(View.GONE);
         showWelcome();
         scroll.post(new Runnable() {
             @Override
@@ -499,56 +494,129 @@ public class MainActivity extends Activity {
         scroll.post(new Runnable() {
             @Override
             public void run() {
-                scroll.fullScroll(View.FOCUS_DOWN);
+                scroll.scrollTo(0, current == null ? 0 : Math.max(0, current.getTop() - dp(8)));
             }
         });
     }
 
-    View card(String title, String body, boolean urgent) {
-        LinearLayout frame = new LinearLayout(this);
-        frame.setOrientation(LinearLayout.HORIZONTAL);
-        frame.setBackground(shape(urgent ? URGENT_BG : CARD_BG, 8, 0));
-        View stripe = new View(this);
-        stripe.setBackgroundColor(urgent ? URGENT_LINE : ACCENT);
-        frame.addView(stripe, new LinearLayout.LayoutParams(dp(4), ViewGroup.LayoutParams.MATCH_PARENT));
+    static final java.util.regex.Pattern STEP = java.util.regex.Pattern.compile("^\\d+\\.\\s+");
+
+    LinearLayout.LayoutParams fit(int top) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.topMargin = dp(top);
+        return p;
+    }
+
+    static final java.util.regex.Pattern WARNING = java.util.regex.Pattern.compile("^(never|don'?t|do not)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    static String sourceName(String line) {
+        String name = line.replace("Source:", "").trim();
+        return name.endsWith(".") ? name.substring(0, name.length() - 1) : name;
+    }
+
+    LinearLayout block(String label) {
         LinearLayout inside = new LinearLayout(this);
         inside.setOrientation(LinearLayout.VERTICAL);
-        inside.setPadding(dp(12), dp(10), dp(12), dp(12));
-        TextView head = text(title, urgent ? URGENT_TITLE : ACCENT, 15, true);
-        head.setTextIsSelectable(true);
-        inside.addView(head);
-        TextView words = text(body, TEXT, 15, false);
-        words.setTextIsSelectable(true);
-        inside.addView(words, wide(6));
-        frame.addView(inside, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        return frame;
+        if (!label.isEmpty()) inside.addView(text(label, GRAY, 14, false));
+        return inside;
+    }
+
+    TextView words(String value, float size, boolean bold, int top, LinearLayout into) {
+        TextView t = text(value, TEXT, size, bold);
+        t.setTextIsSelectable(true);
+        into.addView(t, wide(top));
+        return t;
+    }
+
+    View card(String title, String body) {
+        List<String> steps = new ArrayList<>();
+        StringBuilder other = new StringBuilder();
+        String source = "";
+        for (String raw : body.split("\n")) {
+            String line = raw.trim();
+            if (line.isEmpty()) continue;
+            if (STEP.matcher(line).find()) steps.add(STEP.matcher(line).replaceFirst(""));
+            else if (line.startsWith("Source:")) source = line;
+            else other.append(other.length() > 0 ? "\n" : "").append(line);
+        }
+        String label = steps.isEmpty() ? "" : "Emergency card" + (source.isEmpty() ? "" : " \u00b7 " + sourceName(source));
+        if (steps.isEmpty() && title.contains(": ")) {
+            label = title.substring(0, title.indexOf(": "));
+            String rest = title.substring(title.indexOf(": ") + 2);
+            title = rest.substring(0, 1).toUpperCase(java.util.Locale.US) + rest.substring(1);
+        }
+        LinearLayout inside = block(label);
+        words(title, 21, true, label.isEmpty() ? 0 : 6, inside);
+        for (int i = 0; i < steps.size(); i++) {
+            String step = (i + 1) + ". " + steps.get(i);
+            if (i == 0) words(step, 19, true, 10, inside);
+            else words(step, 16, WARNING.matcher(steps.get(i)).find(), 10, inside);
+        }
+        if (other.length() > 0) words(other.toString(), 16, false, 10, inside);
+        return inside;
+    }
+
+    View page(String title, String body) {
+        StringBuilder text = new StringBuilder();
+        String source = "";
+        for (String raw : body.split("\n")) {
+            String line = raw.trim();
+            if (line.isEmpty()) continue;
+            if (line.startsWith("Source:")) { source = line; continue; }
+            text.append(text.length() > 0 ? "\n" : "").append(line);
+        }
+        LinearLayout inside = block("Field guide" + (source.isEmpty() ? "" : " \u00b7 " + sourceName(source)));
+        words(title, 17, true, 6, inside);
+        words(text.toString(), 16, false, 8, inside);
+        return inside;
+    }
+
+    View notice(String title, String body) {
+        LinearLayout inside = block("");
+        words(title, 21, true, 0, inside);
+        words(body, 16, false, 10, inside);
+        return inside;
     }
 
     void ask(final String question) {
         if (busy || assistant == null) return;
         busy = true;
-        askButton.setEnabled(false);
-        newButton.setEnabled(false);
+        setAskEnabled(false);
+        if (history.isEmpty()) {
+            chat.removeAllViews();
+            chat.setGravity(Gravity.TOP);
+            statusLine = null;
+            getButton = null;
+        }
+        newLink.setVisibility(View.VISIBLE);
 
         final LinearLayout turnBox = new LinearLayout(this);
         turnBox.setOrientation(LinearLayout.VERTICAL);
-        chat.addView(turnBox, wide(16));
-        TextView bubble = text(question, TEXT, 16, false);
-        bubble.setBackground(shape(ASK_BG, 14, 0));
-        bubble.setPadding(dp(13), dp(9), dp(13), dp(9));
-        bubble.setTextIsSelectable(true);
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bp.gravity = Gravity.END;
-        bp.leftMargin = dp(48);
-        turnBox.addView(bubble, bp);
+        chat.addView(turnBox, wide(chat.getChildCount() == 0 ? 4 : 28));
+        current = turnBox;
+        TextView asked = text(question, GRAY, 16, false);
+        asked.setTextIsSelectable(true);
+        turnBox.addView(asked, wide(0));
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(0, 0);
+        logoParams.rightMargin = dp(12);
+        logoParams.topMargin = dp(2);
+        logo(26, row, logoParams);
+        final LinearLayout answers = new LinearLayout(this);
+        answers.setOrientation(LinearLayout.VERTICAL);
+        row.addView(answers, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        turnBox.addView(row, wide(14));
 
         final boolean useAi = brain != null && brain.ready;
-        final TextView answer = text(useAi ? "Thinking..." : "", TEXT, 16, false);
-        answer.setTextIsSelectable(true);
-        answer.setBackground(shape(PANEL, 14, LINE));
-        answer.setPadding(dp(14), dp(11), dp(14), dp(11));
-        answer.setVisibility(useAi ? View.VISIBLE : View.GONE);
-        turnBox.addView(answer, wide(8));
+        final LinearLayout answerBox = block("");
+        final TextView answerTag = text("Buddy AI \u00b7 checked against the field guide", GRAY, 14, false);
+        answerTag.setVisibility(View.GONE);
+        answerBox.addView(answerTag);
+        final TextView answer = words(useAi ? "Thinking..." : "", 16, false, 0, answerBox);
+        answerBox.setVisibility(useAi ? View.VISIBLE : View.GONE);
+        answers.addView(answerBox, wide(0));
+        final Set<String> cardTitles = new HashSet<>();
         scrollDown();
 
         final Guide.Turn turn = new Guide.Turn();
@@ -561,17 +629,52 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 String failure = null;
-                final String[] mode = {"search"};
+                final boolean[] noticeShown = {false};
+                final boolean[] labelShown = {false};
                 try {
                     assistant.ask(question, earlier, useAi ? brain : null, new Assistant.Events() {
+                        int cardsShown = 0;
+
                         @Override
                         public void card(final String title, final String body, final String kind) {
-                            turn.card = title;
+                            if (turn.card == null) turn.card = title;
+                            cardTitles.add(title);
+                            final int at = cardsShown++;
                             ui.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    turnBox.addView(MainActivity.this.card(title, body, true), 1, wide(8));
-                                    if ("refuse".equals(kind)) answer.setVisibility(View.GONE);
+                                    answers.addView(MainActivity.this.card(title, body), at, wide(at == 0 ? 0 : 20));
+                                    if ("refuse".equals(kind)) answerBox.setVisibility(View.GONE);
+                                    scrollDown();
+                                }
+                            });
+                        }
+
+                        @Override
+                        public void block(final String label, final String title, final String body) {
+                            if (cardTitles.contains(title)) return;
+                            final boolean notice = label.isEmpty();
+                            final boolean math = label.startsWith("Worked out");
+                            final int at = cardsShown;
+                            if (math) cardsShown++;
+                            ui.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (notice) {
+                                        answerBox.setVisibility(View.GONE);
+                                        answerText.setLength(0);
+                                        noticeShown[0] = true;
+                                        answers.addView(MainActivity.this.notice(title.isEmpty() ? "Not in the guide" : title, body), wide(0));
+                                    } else if (math) {
+                                        answers.addView(MainActivity.this.card(label + ": " + title, body), at, wide(at == 0 ? 0 : 20));
+                                    } else {
+                                        if (answerText.length() == 0) answerBox.setVisibility(View.GONE);
+                                        if (!labelShown[0]) {
+                                            if (!label.equals("From the field guide")) answers.addView(text(label, GRAY, 14, false), wide(20));
+                                            answers.addView(page(title, body), wide(20));
+                                            labelShown[0] = true;
+                                        }
+                                    }
                                     scrollDown();
                                 }
                             });
@@ -583,12 +686,26 @@ public class MainActivity extends Activity {
                         }
 
                         @Override
-                        public void piece(String text) {
-                            answerText.append(text);
-                            final String now = answerText.toString().replace("**", "").trim();
+                        public void status(final String text) {
                             ui.post(new Runnable() {
                                 @Override
                                 public void run() {
+                                    answerBox.setVisibility(View.VISIBLE);
+                                    answer.setText(text);
+                                }
+                            });
+                        }
+
+                        @Override
+                        public void answer(String text) {
+                            answerText.setLength(0);
+                            answerText.append(text);
+                            final String now = text;
+                            ui.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    answerBox.setVisibility(View.VISIBLE);
+                                    answerTag.setVisibility(View.VISIBLE);
                                     answer.setText(now);
                                     scrollDown();
                                 }
@@ -596,71 +713,55 @@ public class MainActivity extends Activity {
                         }
 
                         @Override
-                        public void done(String how, String cardTitle, long ms, int dropped) {
-                            mode[0] = how + ":" + ms;
+                        public void done(String how, String cardTitle, long ms) {
                             if (cardTitle != null) turn.card = cardTitle;
                         }
                     });
                 } catch (Exception e) {
-                    failure = "Something went wrong while answering. The guide pages are below.";
+                    failure = "Something went wrong while answering.";
                 }
                 final String problem = failure;
                 ui.post(new Runnable() {
                     @Override
                     public void run() {
-                        finish(turnBox, answer, answerText.toString(), mode[0], sources, problem, turn);
+                        if (noticeShown[0] || answerText.length() == 0) answerTag.setVisibility(View.GONE);
+                        finish(answers, answerBox, noticeShown[0] ? "" : answerText.toString(), sources, problem, turn);
                     }
                 });
             }
         }).start();
     }
 
-    void finish(LinearLayout turnBox, TextView answer, String answerText, String result, List<Guide.Page> sources, String problem, Guide.Turn turn) {
-        String mode = result.split(":")[0];
-        long ms = result.contains(":") ? Long.parseLong(result.split(":")[1]) : 0;
-        if (mode.equals("search") && turn.card == null && !sources.isEmpty()) {
-            answer.setVisibility(View.GONE);
-            turnBox.addView(card("Field guide: " + sources.get(0).t, sources.get(0).x, false), wide(8));
-        } else if (answerText.trim().isEmpty()) {
-            if (mode.equals("card")) answer.setVisibility(View.GONE);
-            else answer.setText("Buddy AI had nothing to add that the guide backs up. The guide pages are below.");
-        }
-        String line;
-        if (problem != null) line = problem;
-        else if (mode.equals("card")) line = "Emergency steps from the field guide. Tell me more and I'll help with what's next.";
-        else if (mode.equals("search")) line = modelFile().length() == MODEL_SIZE ? "From the field guide" : "From the field guide (Buddy AI not downloaded yet)";
-        else line = String.format("Buddy AI, checked against the guide \u00b7 %.1f s", ms / 1000.0);
-        turnBox.addView(text(line, MUTED, 12, false), wide(6));
-
+    void finish(LinearLayout turnBox, View answerBox, String answerText, List<Guide.Page> sources, String problem, Guide.Turn turn) {
+        if (answerText.trim().isEmpty()) answerBox.setVisibility(View.GONE);
+        if (problem != null) turnBox.addView(text(problem, GRAY, 14, false), wide(10));
         if (!sources.isEmpty()) {
             final LinearLayout sourceBox = new LinearLayout(this);
             sourceBox.setOrientation(LinearLayout.VERTICAL);
             sourceBox.setVisibility(View.GONE);
             for (Guide.Page source : sources) {
                 String body = source.x.length() > 1500 ? source.x.substring(0, 1500) : source.x;
-                sourceBox.addView(card("Field guide: " + source.t, body, false), wide(8));
+                sourceBox.addView(page(source.t, body), wide(20));
             }
-            final int count = sources.size();
-            final TextView toggle = text("Show sources (" + count + ")", MUTED, 14, false);
-            toggle.setPadding(0, dp(8), dp(16), dp(8));
+            final String shown = "From " + sources.size() + " field guide page" + (sources.size() == 1 ? "" : "s") + ". ";
+            final TextView toggle = text(shown + "Show them", GRAY, 14, false);
+            toggle.setPadding(0, dp(12), dp(16), dp(12));
             toggle.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     boolean open = sourceBox.getVisibility() != View.VISIBLE;
                     sourceBox.setVisibility(open ? View.VISIBLE : View.GONE);
-                    toggle.setText((open ? "Hide" : "Show") + " sources (" + count + ")");
+                    toggle.setText(shown + (open ? "Hide them" : "Show them"));
                 }
             });
-            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            turnBox.addView(toggle, tp);
+            turnBox.addView(toggle, fit(12));
             turnBox.addView(sourceBox, wide(0));
         }
 
         turn.a = answerText;
         history.add(turn);
         busy = false;
-        askButton.setEnabled(true);
-        newButton.setEnabled(true);
+        setAskEnabled(true);
         scrollDown();
         if (brain != null && !brain.ready && modelFile().length() == MODEL_SIZE) {
             new Thread(new Runnable() {

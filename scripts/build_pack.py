@@ -2,6 +2,7 @@ import argparse
 import gzip
 import json
 import os
+import re
 
 DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "data")
 
@@ -51,17 +52,17 @@ def read_emergency_cards(path):
     for block in text.split("\n## ")[1:]:
         title, _, body = block.partition("\n")
         title = title.strip()
-        if title.startswith("+") or "(refuse)" in title:
+        if title.startswith(("+", "!")) or "(refuse)" in title or "\nredirect:" in "\n" + body:
             continue
 
         keywords, steps = "", []
         for line in body.splitlines():
             if line.startswith("when:"):
                 keywords = line[5:].replace("*", "").strip()
-            elif line.startswith(("kind:", "ask:", "for:", "source:")) or not line.strip():
+            elif line.startswith(("kind:", "ask:", "for:", "source:", "maybe:", "check:")) or not line.strip():
                 continue
             else:
-                steps.append(line.strip())
+                steps.append(re.sub(r"\s*\{[^}]*\}\s*$", "", line.strip()))
 
         kind = next((line[5:].strip() for line in body.splitlines() if line.startswith("kind:")), "medical")
         source = next((line[7:].strip() for line in body.splitlines() if line.startswith("source:")), SOURCES.get(kind))

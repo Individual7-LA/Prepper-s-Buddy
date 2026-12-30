@@ -22,6 +22,8 @@ public final class Brain {
     private BufferedReader output;
     public boolean ready;
     public String error;
+    public int lastCount = -1;
+    public String lastError;
 
     public Brain(String program, String model, int threads) {
         try {
@@ -70,6 +72,8 @@ public final class Brain {
             .onMalformedInput(CodingErrorAction.REPLACE)
             .onUnmappableCharacter(CodingErrorAction.REPLACE);
         ByteArrayOutputStream pending = new ByteArrayOutputStream();
+        lastCount = -1;
+        lastError = null;
         while (true) {
             String line = output.readLine();
             if (line == null) {
@@ -89,7 +93,15 @@ public final class Brain {
                 pending.write(bytes, in.position(), bytes.length - in.position());
                 out.flip();
                 if (out.length() > 0) pieces.piece(out.toString());
-            } else if (line.startsWith("E") || line.startsWith("X")) {
+            } else if (line.startsWith("E")) {
+                try {
+                    lastCount = Integer.parseInt(line.substring(1).trim());
+                } catch (NumberFormatException e) {
+                    lastCount = 0;
+                }
+                break;
+            } else if (line.startsWith("X")) {
+                lastError = line.length() > 2 ? line.substring(2) : "stopped";
                 break;
             }
         }

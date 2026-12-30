@@ -140,7 +140,8 @@ int main(int argc, char ** argv) {
         std::vector<llama_token> tokens = tokenize(vocab, prompt);
         int room = n_ctx - max_tokens - 4;
         if ((int) tokens.size() > room) {
-            tokens.erase(tokens.begin(), tokens.end() - room);
+            say("X", "too long " + std::to_string(tokens.size()) + " " + std::to_string(room));
+            continue;
         }
         if (tokens.empty()) {
             say("E", "0");

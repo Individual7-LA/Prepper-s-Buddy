@@ -43,7 +43,7 @@ keywords: ice storm, freezing rain, ice on roads, icy, power lines ice, sleet, d
 Source: Ready.gov winter storm, NWS winter safety.
 
 ## Power outage
-keywords: power outage, blackout, power out, no electricity, grid down, lights out, outage, insulin, medicine in the fridge, medication, medical equipment
+keywords: power outage, blackout, power out, no electricity, grid down, lights out, outage
 1. Keep the fridge and freezer closed. A fridge keeps food cold about 4 hours. A full freezer stays safe about 48 hours (24 hours if half full).
 2. Never use a gas stove or oven to heat your home. Run generators, camp stoves and charcoal grills only outdoors, at least 20 feet from windows, doors and garages.
 3. Unplug appliances and electronics so a power surge doesn't damage them. Leave one light switched on so you know when power is back.
@@ -52,8 +52,7 @@ keywords: power outage, blackout, power out, no electricity, grid down, lights o
 6. If you use medical equipment that needs power, follow your plan and contact your provider or local officials early.
 7. Get news from a battery or crank radio. Save phone battery: low power mode, screen dim, close apps.
 8. After: throw away perishable food (meat, poultry, fish, milk, eggs, leftovers) that has been above 40°F for 2 hours or more, or anything with an odd smell, color or texture. When in doubt, throw it out.
-9. Medicine that needs a fridge: check the label or ask a pharmacist or doctor. Insulin in its own vial or pen keeps working up to 28 days between 59°F and 86°F. Keep it as cool as you can, out of sun. If it got hotter, keep using it if it's all you have and replace it as soon as you can. Don't use insulin that froze.
-Source: Ready.gov power outage sheet, FDA insulin storage in an emergency.
+Source: Ready.gov power outage sheet.
 
 ## Staying warm without power
 keywords: no heat, cold house, stay warm, no power cold, heat house without electricity, freezing house, how to stay warm, power out freezing, no heat for days
@@ -84,7 +83,7 @@ keywords: lightning, thunder, thunderstorm, lightning storm
 3. Indoors, stay off corded phones and away from plumbing (no showers or dishes) and electrical equipment.
 4. Caught outside with no shelter: get off hills, ridges and open fields to lower ground. Stay away from lone trees, water, and metal fences. Never shelter under a tree. Spread a group out.
 5. Wait 30 minutes after the last thunder before going outside.
-6. People struck by lightning carry no charge and are safe to touch. Call 911 and start CPR if they aren't breathing.
+6. People struck by lightning carry no charge and are safe to touch. Call 911.
 Source: NWS lightning safety.
 
 ## Tornado
@@ -129,8 +128,7 @@ keywords: heat wave, extreme heat, hot weather, heat exhaustion, heat stroke, to
 4. Take cool showers or baths. Use wet cloths on the neck, wrists and armpits.
 5. Never leave a child, older person or pet in a parked car, even for a minute.
 6. Check on older neighbors, babies and people with health problems.
-7. Heat exhaustion (heavy sweating, cold clammy skin, weakness, dizziness, nausea): move to a cool place, loosen clothes, sip water, cool wet cloths. Get help if it lasts over an hour or they throw up.
-8. Heat stroke (body temperature above 103°F, hot red skin, confusion, passing out): call 911 and cool them fast with cold water.
+7. If anyone gets confused, faints or stops sweating in the heat, call 911.
 Source: Ready.gov extreme heat sheet, CDC heat illness.
 
 ## Wildfire
@@ -222,7 +220,7 @@ Source: CDC carbon monoxide, Ready.gov.
 keywords: boil water notice, boil water advisory, water outage, no running water, water shut off, contaminated water
 1. Under a boil water notice, don't drink tap water unless you boil it first: a rolling boil for 1 minute (3 minutes above 6,500 feet), then let it cool.
 2. Use boiled or bottled water for drinking, cooking, making baby formula, brushing teeth and washing food.
-3. If you can't boil, use 8 drops (a little less than 1/8 teaspoon) of plain unscented bleach per gallon of clear water, 16 drops if it's cloudy. Stir and wait 30 minutes.
+3. If you can't boil, use regular unscented bleach less than a year old. Check the label: 8 drops per gallon of clear water for 6% bleach, or 6 drops for 8.25% bleach. If it's cloudy: 16 drops of 6% or 12 drops of 8.25%. Stir and wait 30 minutes.
 4. Water with chemicals or fuel in it can't be made safe by boiling or bleach. Use bottled water.
 5. You need about 1 gallon per person per day for drinking and cleaning. Hidden water at home: the water heater tank, toilet tanks (not the bowl), and ice cubes.
 6. With no running water: flush the toilet by pouring a bucket of water into the bowl, or line it with a trash bag and add kitty litter or sawdust.
@@ -259,8 +257,18 @@ keywords: avalanche, snow slide, backcountry snow
 2. If caught: try to get off the slide to the side, and fight to stay on top with swimming motions.
 3. As it slows, push one hand up toward the surface and cup the other in front of your face to make an air pocket.
 4. If someone is buried: call 911, watch where they were last seen, search with beacons and probes, and dig fast. Most survivors are dug out in the first 15 minutes.
-5. Treat for hypothermia once they're out.
 Source: Ready.gov avalanche sheet.
+
+## Volcanic eruption
+keywords: volcano, volcanic eruption, eruption, erupting, volcanic ash, ashfall, ash fall, falling ash, lava
+1. Before: learn your area's volcano risk, sign up for the free USGS Volcano Notification Service, and keep several days of food and water.
+2. If officials tell you to evacuate, leave early. Stay out of areas downwind and river valleys below the volcano. Lava and debris can move up to 100 mph.
+3. If you're staying, stay inside. Close windows and doors, and cover vents and gaps.
+4. If you must go outside, wear a well-fitting N95 mask. Use a cloth mask only if there's nothing better.
+5. Don't drive in heavy ash. It can clog engines. If you have to drive, keep the windows closed and the air conditioning off.
+6. Don't climb onto the roof to clear ash. Stay inside until officials say it's safe. Ash can get into water supplies, so use stored water.
+7. Use texts to reach family and keep calls for emergencies.
+Source: Ready.gov volcanoes.
 
 ## Emergency kit
 keywords: emergency kit, go bag, bug out bag, disaster supplies, 72 hour kit, what to pack, survival kit, how much water to store, store water, water storage, supplies for family
@@ -293,7 +301,7 @@ Source: Ready.gov evacuation.
 keywords: water, drink, purify, boil, filter, bleach, thirst, dehydration, cloudy water, how much bleach, bleach drops
 You need about 1 gallon (4 liters) per person per day, more in heat. Hidden water at home: water heater tank (30 to 50 gallons), toilet tanks (not the bowl), pipes, ice. Outside: rain, streams, springs, ponds. Make it safe:
 - Boil: rolling boil for 1 minute (3 minutes above 6,500 ft). Best method.
-- Bleach: plain unscented household bleach (5% to 9% strength), 8 drops (about 1/8 teaspoon) per gallon of clear water, 16 drops (1/4 teaspoon) if cloudy, stir and wait 30 minutes. Should smell slightly of chlorine.
+- Bleach: regular unscented bleach less than a year old, not scented, color-safe or splash-less. Per gallon of clear water: 8 drops of 6% bleach or 6 drops of 8.25% bleach. If it's cloudy: 16 drops of 6% or 12 drops of 8.25%. Stir and wait 30 minutes. Should smell slightly of chlorine.
 - Filter: use one labeled to remove parasites and bacteria. Most filters don't remove viruses, so boil or add bleach after filtering too.
 - Solar (SODIS, from the WHO): clear plastic bottle in full sun for 6 hours, only when nothing else is available.
 Let cloudy water settle and pour through cloth first. Floodwater and water near farms or factories may have chemicals no home method removes; avoid it if anything else exists.
@@ -319,7 +327,7 @@ keywords: find water, no water, thirsty, dehydrated, spring, creek, dew, rain, d
 1. Go downhill. Valleys, gullies and low ground collect water. Green plants, birds at dawn and dusk, and insects often mean water nearby.
 2. Collect rain with a tarp or poncho, and dew by wiping grass with a cloth at dawn and wringing it out.
 3. Dig at the outside bend of a dry creek bed where the ground is damp.
-4. Make it safe: boil 1 minute, or use a filter or 8 drops of bleach per gallon and wait 30 minutes.
+4. Make it safe: boil 1 minute, or use a filter, or bleach (8 drops of 6% bleach or 6 drops of 8.25% bleach per gallon) and wait 30 minutes.
 5. Don't drink sea water, urine or alcohol. They dry you out faster.
 6. Save sweat, not water: rest in shade during the hot part of the day.
 Source: General know-how, not from an official guide.
@@ -427,73 +435,77 @@ keywords: toilet, sanitation, waste, hygiene, sewage
 Line the toilet with a heavy trash bag, add sawdust, kitty litter or dirt after each use, tie off and store outside away from water. Wash hands with soap or use sanitizer before food and after the toilet; most disease outbreaks after disasters come from poor sanitation. Dig latrines 200 feet from water sources.
 Source: CDC emergency sanitation and hygiene.
 
-## Dealing with fear and stress
-keywords: panic, scared, anxiety, stress, calm, mental, coping after disaster, can't sleep, on edge, nightmares, after the disaster, trauma, overwhelmed
-Slow your breathing: in for 4, hold 4, out for 6. Focus on the next small task. Keep routines, sleep, and eat. Talk with others. Fear is normal and can keep you alert; panic is what makes people make bad choices. After a disaster, it's normal to have trouble sleeping or feel on edge. If it doesn't ease, talk to someone. The Disaster Distress Helpline (call or text 1-800-985-5990) is free and open any time.
-Source: SAMHSA Disaster Distress Helpline.
+## Flooding in the basement
+keywords: basement flooding, flooded basement, basement is flooding, water in the basement, water in my basement, sump pump, water near outlets, water near the outlets, water near electrical, flooding inside, water coming in the house, water in the house
+1. Stay out of the water if it could reach outlets, cords, the furnace or the electrical panel. Water can carry electricity and kill you.
+2. Turn off the power at the main breaker or fuse box only if you can reach it standing somewhere dry, without touching water. If you'd have to step in water, don't: call the power company or 911 to cut the power.
+3. If you smell gas, leave the house and call the gas company or 911 from outside.
+4. Move people and pets upstairs. Don't use anything electrical that got wet.
+5. Once the power is off, wear rubber boots and gloves. Flood water can carry sewage and chemicals.
+6. Pump a deeply flooded basement out slowly, about a third of the water a day, so the walls don't cave in.
+7. Have an electrician check the wiring before the power goes back on.
+Source: American Red Cross, FEMA and the Electrical Safety Foundation.
 
-## Bleeding control
-keywords: bleeding, wound, cut, tourniquet, blood, injury, stop the bleed, pressure
-1. Call 911.
-2. Press hard directly on the wound with a clean cloth and keep pressing. Don't lift it to check. If blood soaks through, add more cloth on top and press harder.
-3. Life-threatening bleeding from an arm or leg (spurting, pooling, soaking through): put a tourniquet 2 to 3 inches above the wound, not on a joint. Tighten until the bleeding stops, even though it hurts, and note the time. A belt or strip of cloth with a stick to twist works if there's no tourniquet. Never take a tourniquet off once it's on; leave that to doctors.
-4. Deep wound in the shoulder, armpit, groin or neck: pack it tightly with cloth and press hard.
-5. Tourniquets don't work on the chest, belly, back or side. For those, press hard with both hands.
-6. Keep them lying down, warm and still. Nothing to eat or drink.
-Source: Stop the Bleed (American College of Surgeons), Red Cross.
+## Generator safety and backfeeding
+keywords: plug generator into wall, generator into outlet, generator into a wall outlet, generator in the outlet, backfeed, backfeeding, back feed, transfer switch, interlock, connect generator to house, hook generator to house, power the house with a generator, generator extension cord, generator safety, run a generator
+1. Never plug a generator into a wall outlet. This is called backfeeding. It sends power back into the power lines, where it can kill utility workers and neighbors, and it can start a fire in your house.
+2. To run the house's own circuits, have an electrician install a transfer switch.
+3. Otherwise, plug appliances straight into the generator with heavy-duty outdoor extension cords.
+4. Run it outdoors only, at least 20 feet from windows, doors and vents, never in a garage, even with the door open. Keep a battery carbon monoxide alarm inside.
+5. Keep it dry, and turn it off and let it cool before you refuel it.
+Source: Ready.gov power outage, U.S. Consumer Product Safety Commission and OSHA.
 
-## Cleaning and caring for wounds
-keywords: wound care, infection, clean cut, bandage
-Wash hands, rinse the wound with lots of clean (boiled or bottled) water, remove dirt, cover with a clean dressing, change daily. Signs of infection: spreading redness, warmth, swelling, pus, fever, red streaks. Infection with fever or red streaks needs a doctor and antibiotics. Animal bites and deep puncture wounds are high risk; seek care.
-Source: American Red Cross and CDC wound care.
+## Breast milk and baby formula without power
+keywords: breast milk, breastmilk, pumped milk, pumped breast milk, breast pump, baby formula, formula, baby bottles, bottle feeding, nursing, feed the baby, infant feeding
+1. Freshly pumped breast milk keeps at room temperature (77°F or cooler) for up to 4 hours.
+2. In the fridge it keeps up to 4 days. A fridge with no power stays cold about 4 hours if you keep it shut.
+3. In an insulated cooler with frozen ice packs, breast milk keeps up to 1 day.
+4. Frozen breast milk that has thawed: use it within 1 to 2 hours at room temperature, or within 24 hours in the fridge. Never refreeze it.
+5. Throw out what the baby didn't finish: breast milk within 2 hours, formula within 1 hour.
+6. Breastfeeding needs no power or clean water, so keep nursing if you can.
+7. For formula, use ready-to-feed formula if you have it, or mix powder with bottled water or water that was boiled and cooled.
+Source: CDC breast milk storage guidance and CDC infant feeding in emergencies.
 
-## Burns
-keywords: burn, burned, scald, hot oil, boiling water, blister
-Cool the burn under cool running water for 20 minutes, starting right away. Remove rings and tight clothes near it unless stuck. Cover loosely with plastic wrap or a clean cloth. Don't use ice, butter, oil or toothpaste, and don't pop blisters. Get medical help for burns bigger than the person's palm, or on the face, hands, feet, genitals or joints, and for chemical or electrical burns.
-Source: American Red Cross.
+## Hurricane windows: tape doesn't help
+keywords: tape windows, tape an x, tape the windows, masking tape windows, duct tape windows, board up windows, board up, plywood, hurricane shutters, storm shutters, protect windows
+1. Don't tape windows. Tape doesn't stop glass from breaking, and it can make bigger, more dangerous pieces.
+2. Use storm shutters, or cover windows with 5/8-inch exterior plywood cut to fit and fastened in place.
+3. During the storm, stay in an inside room away from windows.
+Source: National Weather Service and Ready.gov hurricane guidance.
 
-## Hypothermia and frostbite
-keywords: hypothermia, frostbite, numb, shivering, frozen fingers, cold injury, warming someone
-Hypothermia signs: shivering, exhaustion, confusion, fumbling hands, memory loss, slurred speech, drowsiness. Babies: bright red cold skin, very low energy. Body temperature below 95°F is an emergency: get medical help. Move them somewhere warm, remove wet clothes, and warm the center of the body first: chest, neck, head and groin, with an electric blanket or skin-to-skin under loose dry layers. Warm drinks only if they're awake. No alcohol. Handle them gently. If they aren't breathing, start CPR and keep warming them.
-Frostbite signs: white or grayish-yellow skin, firm or waxy, numb. Warm it in warm (not hot) water that feels comfortable on unhurt skin, or with body heat such as an armpit, only if it won't freeze again. Don't rub it or rub snow on it, don't walk on frostbitten feet if you can avoid it, and don't use a fireplace, heater, heat lamp or heating pad. Get medical care.
-Source: CDC winter weather.
+## Someone has died
+keywords: dead body, a body, someone died, someone has died, died at home, passed away, found a body, found someone dead, he is dead, she is dead, they are dead, death, get rid of a body
+1. Call 911 or the police. If they might still be alive, call 911 now.
+2. Don't move or clean the body unless you have to keep it away from danger like rising water or fire.
+3. If help can't come for a long time after a disaster, tell officials where the body is, cover it with a sheet, keep children and pets away, and keep it as cool as you can.
+4. Dead bodies after a disaster don't cause outbreaks of disease, so there's no need to bury or burn them quickly. Wear gloves and wash your hands if you touch one.
+5. Losing someone is a shock. Stay near people you trust, and call or text 988 if you're struggling.
+Source: CDC and World Health Organization guidance on the dead after disasters.
 
-## Snakebite
-keywords: snake bite, venom, rattlesnake, bitten
-Move away from the snake. Keep the person calm and still, remove rings and tight items, keep the bite at heart level, and get to medical care fast. Don't cut, suck, ice or use a tourniquet. Note the time and what the snake looked like. Call 911 or get to a hospital.
-Source: CDC venomous snakes.
+## Home canning
+keywords: canning, can tomatoes, canning tomatoes, home canning, home canned, pressure canner, water bath canning, water bath, mason jars, canning jars, can vegetables, can food, how to can
+This guide doesn't have full canning recipes or times. Use the rules below and a tested recipe.
+1. Use only a tested recipe and time, like the USDA Complete Guide to Home Canning or the National Center for Home Food Preservation. Don't make up times: the wrong time can let botulism grow, and botulism can kill.
+2. Tomatoes need added acid even in a boiling water bath: 2 tablespoons of bottled lemon juice or 1/2 teaspoon of citric acid per quart, or half that per pint.
+3. Low-acid foods like vegetables, meat, beans and soups must be pressure canned. A boiling water bath isn't hot enough for them.
+4. Change the time or pressure for your altitude, the way the recipe says.
+5. Don't can in an oven, microwave or dishwasher.
+6. Throw out jars that are bulging, leaking, spurting or that smell bad, without tasting them.
+Source: USDA Complete Guide to Home Canning and the National Center for Home Food Preservation.
 
-## Animal bites
-keywords: bite, dog bite, rabies, animal bite, wild animal, bat
-Stop bleeding with pressure, then wash with soap and running water for 15 minutes. Cover it. See a doctor soon about rabies and tetanus shots, especially after a bite from a stray, a wild animal or a bat. Rabies can't be cured once symptoms start, but the shots work.
-Source: CDC rabies.
+## Pets in an emergency
+keywords: pet, pets, dog, my dog, cat, my cat, puppy, kitten, pet emergency, vet, dog outside, leave my dog outside, dog in the cold, dog in the heat, dog in the car, evacuate with pets, pet supplies
+1. Bring pets inside in very cold or very hot weather. If it's too cold or too hot for you outside, it's too cold or hot for them.
+2. Never leave a pet in a parked car. It heats up fast, even with the windows cracked.
+3. If your pet is hurt or sick, call a vet or an emergency animal hospital.
+4. Put pet food, water, medicine, a leash or carrier and vet records in your emergency kit, and take your pets with you if you evacuate.
+Source: Ready.gov pets.
 
-## Poisoning
-keywords: poison, swallowed, ate, drank, bleach, pills, overdose, poison control, toxic
-Call Poison Control at 1-800-222-1222 (US, free, any time), or 911 if they're hard to wake, having trouble breathing or a seizure. Don't make them throw up. Don't give food, drink or home "antidotes" unless Poison Control says to. Keep the bottle, or a piece of the plant or mushroom.
-Source: Poison Control (America's Poison Centers).
-
-## Broken bones and sprains
-keywords: broken bone, fracture, sprain, splint, broken leg, broken arm, twisted ankle
-Keep it still the way you found it. Pad and splint it with sticks, boards, a rolled magazine or clothing, tied above and below the injury so the joints on both sides can't move. Don't try to straighten it. Cover bone through the skin with a clean cloth. Check fingers or toes stay warm and pink. A sprain: rest, cold pack wrapped in cloth for 20 minutes at a time, wrap and raise it.
-Source: American Red Cross.
-
-## CPR
-keywords: CPR, not breathing, heart, unconscious, cardiac arrest
-If someone is unresponsive and not breathing normally: call for help, then push hard and fast in the center of the chest, 2 inches deep, 100 to 120 times a minute. Don't stop until help arrives or they wake up. Use an AED if available. Put the phone on speaker and the 911 dispatcher will coach you.
-Source: American Heart Association.
-
-## Choking
-keywords: choking, airway, heimlich
-If they can't breathe, cough or talk: give 5 back blows between the shoulder blades, then 5 abdominal thrusts (fist above the belly button, pull in and up). Repeat until the object comes out. If they pass out, start CPR.
-Source: American Red Cross.
-
-## Choking, CPR and drowning at a glance
-keywords: CPR, choking, drowning, not breathing, rescue breaths, heimlich, infant
-Adult choking: 5 back blows, 5 abdominal thrusts, repeat. Baby under 1: 5 back blows face down on your forearm, then 5 chest thrusts with 2 fingers, no abdominal thrusts. Not breathing: call 911, push hard and fast in the center of the chest, 100 to 120 a minute, 2 inches deep. Drowning: give 2 rescue breaths first, then CPR (30 pushes, 2 breaths).
-Source: American Heart Association and American Red Cross.
-
-## Home security in a crisis
-keywords: home security, lock, break in, break into, burglar, intruder, scared, tonight, safe room, crime after disaster, looters, looting, raiders
-Keep doors and windows locked, with a bar or wedge on doors and a dowel in sliding door tracks. Keep outside lights on and blinds closed. Pick one inside room as a safe room with a phone, water, light and first aid. Agree on a plan with family and neighbors and watch out for each other. If someone breaks in, get out if you can, or lock yourselves in the safe room, and call 911. Things can be replaced. In most outages, fire is a bigger danger at home than crime: keep extinguishers and never leave candles burning.
-Source: General know-how, not from an official guide.
+## What Prepper's Buddy can do
+keywords: what can you do, what do you do, who are you, what are you, what is this app, how does this app work, how do you work, what can i ask, help me use this, what is prepper's buddy
+Prepper's Buddy is an offline helper for disasters. It works with no internet.
+1. It has emergency cards for disasters like tornadoes, floods, wildfires, earthquakes, eruptions, avalanches and house fires.
+2. It has a field guide on power outages, winter storms, cold, heat, floods, tornadoes, hurricanes, wildfires, earthquakes, water, food, shelter, fire, getting found and evacuating. The guide comes from Ready.gov, FEMA, the National Weather Service, the CDC and the Red Cross.
+3. If you download Buddy AI, it writes steps for your situation from those guide pages. If the guide doesn't cover something, it says so.
+4. It doesn't cover medical problems. If someone is hurt, sick or in danger, call 911.
+Source: Prepper's Buddy.

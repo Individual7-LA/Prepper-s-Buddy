@@ -6,7 +6,7 @@ Website and downloads: https://individual7-la.github.io/Prepper-s-Buddy/
 
 ## How it works
 
-It searches a hand-written field guide (263 pages written from Ready.gov, FEMA, the National Weather Service, the CDC, the Red Cross and other government sources, each with its source line). For emergencies like heavy bleeding, choking, an intruder or carbon monoxide, it shows a hand-written emergency card right away. Then Buddy AI, a small model running on your own device that was trained on the guide, writes steps for your exact situation. Every sentence it writes is checked against the guide pages, and anything the guide doesn't back up is left out.
+It works out who needs help, the temperature and the danger, then searches a hand-written field guide (about 175 pages written from Ready.gov, FEMA, the National Weather Service, the CDC, the Red Cross and other government sources, each with its source line). For disasters like a tornado, a house fire, an eruption or carbon monoxide, it shows a hand-written emergency card right away. It doesn't cover medical problems: for those it only tells you to call 911. If the guide has nothing that fits the question, it says so. Otherwise Buddy AI, a small model running on your own device that was trained on the guide, writes steps for your situation from the guide pages it found. If the answer says things those pages don't back up, the app shows the guide page instead.
 
 Everything runs on the device. The only download is Buddy AI itself (1.1 GB, once), from https://huggingface.co/individual7-la/preppers-buddy.
 
@@ -20,7 +20,7 @@ Open the app and tap Download Buddy AI once. Until it's downloaded, answers come
 
 ## How it's built
 
-- `app/` is the PC app. `desktop.py` is the window (Qt, through PySide6), `core.py` does the search, builds what the AI reads and runs the AI, and `emergency.py` has the emergency cards and the sentence checks.
+- `app/` is the PC app. `desktop.py` is the window (Qt, through PySide6), `core.py` does the search, builds what the AI reads and runs the AI, `emergency.py` has the emergency cards and the answer check, `situation.py` reads who, what and the temperature from a question, and `amounts.py` does the water and bleach math.
 - `app/data/` has the field guide (`field_notes.md`), the emergency cards (`emergency_cards.md`) and the checked answers (`answer_pages.md`). `scripts/build_pack.py` turns them into `pack.json.gz`.
 - `engine/` is the small program that runs Buddy AI. It's built on llama.cpp and talks to the app through its input and output, with no network port. `engine/build.sh` builds it for Windows, Linux and Android phones.
 - `android/` is the Android app (Java, no web view). It uses the same search, cards and checks as the PC app.
@@ -56,12 +56,14 @@ Score the app on the test questions:
 ```
 python3 tests/score.py buddy results.json
 python3 tests/score.py buddy results.json --cases cases_hazards
+python3 tests/score.py buddy results.json --cases cases_review
 python3 tests/score.py guide results.json
+python3 tests/test_safety.py
 ```
 
 ## Not a doctor
 
-For serious injuries get real medical help as soon as you can. In an emergency, call 911 if you can. Answers come from a field guide and a small AI and can be wrong.
+It doesn't cover medical problems. If someone is hurt or sick, call 911. Answers come from a field guide and a small AI and can be wrong.
 
 ## Credits
 

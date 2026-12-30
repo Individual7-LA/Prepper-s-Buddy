@@ -57,15 +57,6 @@ Keep a winter car kit:
 Keep the gas tank at least half full in winter so you can run the heater if you get stuck.
 Source: Ready.gov winter storm and power outage guidance, CDC winter weather.
 
-## Can shoveling snow give you a heart attack
-questions: can shoveling snow give you a heart attack | tips for shoveling heavy snow safely | can you have a heart attack from shoveling | my chest felt tight while shoveling the driveway | how to clear heavy snow without hurting yourself
-Shoveling is hard on the heart, and heart attacks while shoveling are a common cause of winter storm deaths, especially for older adults or anyone with heart problems.
-1. If he has heart disease or high blood pressure, it's safer for someone else to do it or to wait.
-2. Go slowly, push snow instead of lifting when you can, lift small loads with your legs, and take breaks.
-3. Stop right away and call 911 for chest pain or pressure, shortness of breath, dizziness, or pain in the arm, jaw or back.
-4. Dress in layers and stay dry.
-Source: Ready.gov winter storm and power outage guidance, CDC winter weather.
-
 ## How do i drive on ice safely
 questions: how do i drive on ice safely | driving in an ice storm | roads are glazed with ice and i need to get to my shift | black ice driving advice
 The safest choice is to stay off the road during freezing rain if you can. If you must drive:
@@ -174,11 +165,6 @@ questions: are candles safe during a blackout | best lighting for a power outage
 Use flashlights, headlamps or battery lanterns. They're the safest light in an outage. Candles cause many house fires during outages. If you must use candles, put them in sturdy holders away from anything that can burn, keep them away from kids and pets, and never leave them burning when you leave the room or go to sleep. Keep extra batteries ready.
 Source: Ready.gov winter storm and power outage guidance, CDC winter weather.
 
-## Medicine that needs refrigeration during a power outage
-questions: medicine that needs refrigeration during a power outage | is my insulin still good if it got warm | my medicine needs to stay cold and the power is out | is refrigerated medication still good after the power went out | storing insulin without electricity
-Insulin in its own vial or pen, opened or not, keeps working for up to 28 days between 59°F and 86°F. Keep using it if you need it, keep it as cool as you can and out of the sun, and replace it when you can. Don't use insulin that froze, or that looks cloudy when it should be clear or has clumps. Other refrigerated medicines may not work as well after being warm: check the label and call your doctor or pharmacist. If you run low, call your pharmacy, or 911 in an emergency.
-Source: FDA insulin storage in an emergency.
-
 ## Phone is dying and no power
 questions: phone is dying and no power | how to charge my phone in a blackout | how to make my phone last longer in an outage | ways to charge a phone with no electricity | my phone is at 15 percent and the power is out
 1. Turn on low power or battery saver mode, dim the screen, and close apps.
@@ -187,37 +173,6 @@ questions: phone is dying and no power | how to charge my phone in a blackout | 
 4. Charge from a power bank, a car (engine running, outdoors, never in a closed garage), or a solar or crank charger.
 5. Get news from a battery or crank radio instead of your phone.
 Source: Ready.gov winter storm and power outage guidance, CDC winter weather.
-
-## My mom is on oxygen and the power went out
-questions: My mom is on oxygen and the power went out. | we have medical equipment that needs electricity and the power is out | CPAP and power outage | my dad uses a CPAP and the electricity is out | oxygen concentrator needs power and we lost electricity | what to do if medical equipment loses power
-1. Switch to backup batteries or a backup tank if she has them, and check how long they last.
-2. If her oxygen or equipment will run out, or she has trouble breathing, call 911.
-3. Call her medical equipment supplier. Many have backup plans and spare tanks.
-4. Tell your power company she depends on powered medical equipment. Many keep a priority list.
-5. Hospitals and fire stations may let you charge equipment.
-6. Never use a generator indoors, and keep it 20 feet from windows and doors.
-Source: Ready.gov winter storm and power outage guidance, CDC winter weather.
-
-## What does frostbite look like
-questions: what does frostbite look like | signs of frostbite | is pale numb skin from the cold frostbite
-Frostbite signs:
-1. White or grayish-yellow skin.
-2. Skin that feels unusually firm or waxy.
-3. Numbness.
-Redness or pain in cold skin is an early warning, so get out of the cold then. If you see frostbite, get somewhere warm, remove wet clothes, and warm the area in warm (not hot) water or with body heat. Don't rub it, and don't use a fire, heater or heating pad. Check for hypothermia too, which is more dangerous, and get medical care.
-Source: CDC winter weather.
-
-## Rewarming hypothermia steps
-questions: rewarming hypothermia steps | how do you treat hypothermia | my friend is too cold and confused, how do i warm him up | best way to rewarm a cold person
-Warm the center of the body first: chest, neck, head and groin.
-1. Call 911. A body temperature below 95°F is an emergency.
-2. Move them somewhere warm and out of the wind, and handle them gently.
-3. Remove wet clothes and dry them off.
-4. Warm the chest, neck, head and groin with an electric blanket if you have one, or skin-to-skin contact under loose, dry blankets.
-5. Give warm drinks only if they're fully awake. No alcohol.
-6. Don't rub their arms and legs.
-7. If they aren't breathing, start CPR and keep warming them.
-Source: CDC winter weather.
 
 ## Where do I go if my house is too cold to stay in
 questions: Where do I go if my house is too cold to stay in? | what is a warming center | we cant stay warm at home anymore | where can i go to get warm if my heat is out | our apartment is freezing, is there somewhere to go
@@ -285,14 +240,6 @@ Source: Ready.gov and the National Weather Service.
 ## How long to wait after lightning
 questions: how long to wait after lightning | when can kids go back to the pool after thunder
 Wait at least 30 minutes after the last thunder you hear before going back outside. Lightning can strike miles away from the storm, even when it seems to be over or the sun is coming out.
-Source: Ready.gov and the National Weather Service.
-
-## My friend just got struck by lightning
-questions: My friend just got struck by lightning. | someone got hit by lightning | is it safe to touch someone hit by lightning | a man was hit by lightning on the field | what first aid for a lightning strike | lightning hit my neighbor
-1. Call 911 right away.
-2. Yes, it's safe to touch them. People struck by lightning don't carry an electric charge. Make sure you're safe from more lightning, and move to a safer spot if you can.
-3. Check breathing. If they aren't breathing normally, start CPR: push hard and fast in the center of the chest, 100 to 120 times a minute. Use an AED if there is one.
-4. If they're breathing, treat burns and keep them warm and still until help comes.
 Source: Ready.gov and the National Weather Service.
 
 ## Where do we go in a tornado if theres no basement
@@ -440,28 +387,6 @@ Not when it's this hot. Above about 95°F, a fan blowing hot air doesn't prevent
 6. Call 911 for confusion, passing out, or hot red skin with a very high temperature.
 Source: Ready.gov, FEMA and the CDC.
 
-## Heat exhaustion what do i do
-questions: heat exhaustion what do i do | feeling dizzy and sick after working outside in the heat | signs of heat exhaustion | feeling faint and sweaty after working in the sun
-Those are signs of heat exhaustion.
-1. Move him to a cool place, in the shade or air conditioning, and have him lie down.
-2. Loosen or remove extra clothing.
-3. Put cool, wet cloths on his body or have him take a cool bath.
-4. Have him sip water.
-5. Get medical help if he throws up, his symptoms get worse, or they last more than an hour.
-6. Call 911 if he becomes confused, passes out, or stops sweating with hot skin. That can be heat stroke.
-Source: Ready.gov, FEMA and the CDC.
-
-## Signs of heat stroke what to do
-questions: signs of heat stroke what to do | what is heat stroke and what do i do | someone is very hot and confused after being in the sun | worker passed out in the heat
-This may be heat stroke, which can kill. Act now.
-1. Call 911.
-2. Move them to shade or a cool place.
-3. Cool them fast: soak them with cold water, put ice packs or cold wet cloths on the neck, armpits and groin, and fan them. A tub of cold water is best if you have one.
-4. Don't give drinks if they're confused or throwing up.
-5. Keep cooling them until help arrives.
-Signs of heat stroke: body temperature above 103°F, hot red dry or damp skin, fast strong pulse, headache, confusion, passing out.
-Source: Ready.gov, FEMA and the CDC.
-
 ## Is it ok to leave my dog in the car with the windows cracked
 questions: is it ok to leave my dog in the car with the windows cracked | how hot does a car get inside | how long can a kid stay in a hot car | is it ok to leave my dog in the car with the AC off | leaving a child in the car on a warm day
 No. Never leave a child, older person or pet in a parked car, even for a few minutes and even with the windows cracked. The inside of a car can heat up by about 20°F in 10 minutes and get deadly fast, even on a mild day. Take them with you. If you see a child or pet alone in a hot car, call 911.
@@ -522,7 +447,7 @@ Source: Ready.gov, FEMA and the CDC.
 ## The earthquake stopped. What now
 questions: The earthquake stopped. What now? | earthquake just ended | aftershocks what should we do | the shaking stopped, now what
 1. Expect aftershocks. Drop, cover and hold on again if shaking starts.
-2. Check yourself and others for injuries and give first aid. Call 911 for serious injuries.
+2. If anyone is hurt, call 911. Call 911 for serious injuries.
 3. If the building is damaged, get out and stay out.
 4. If you smell gas or hear hissing, get out and call the gas company from outside. No flames or switches.
 5. Wear sturdy shoes because of broken glass.
@@ -629,8 +554,7 @@ Act fast. Most people dug out in the first 15 minutes survive; the odds drop qui
 2. Watch and mark the spot where you last saw them.
 3. Switch your beacon to search and follow the signal, or search below the last-seen point for clues like gear.
 4. Use a probe to find them, then dig hard and fast, starting downhill from the probe.
-5. Clear their face and airway first. Start CPR if they aren't breathing.
-6. Keep them warm and treat them for hypothermia.
+5. Clear the snow from their face, and tell 911 when you've found them.
 Source: Ready.gov, FEMA and the CDC.
 
 ## There's a disease outbreak in our area. How do we protect ourselves
@@ -654,29 +578,18 @@ Drinking water comes first. Plan on about 1 gallon per person per day total, wit
 5. Don't ration drinking water if someone is thirsty. Cut other uses first.
 Source: Ready.gov, FEMA and the CDC.
 
-## I keep having nightmares after the flood
-questions: i keep having nightmares after the flood | how do i deal with stress after a disaster | how to cope after a disaster | cant stop thinking about the hurricane | anxiety after the flood
-That's a normal reaction after a disaster, and it often eases over the following weeks.
-1. Keep a routine: regular meals, sleep times and some physical activity.
-2. Talk with people you trust about what happened.
-3. Limit how much disaster news you watch.
-4. Avoid using alcohol or drugs to cope.
-5. If it doesn't ease, or it's hard to get through the day, talk to someone. The Disaster Distress Helpline is free and open any time: call or text 1-800-985-5990.
-If you ever think about hurting yourself, call or text 988 right away.
-Source: SAMHSA Disaster Distress Helpline.
-
 ## How long do you boil water to purify it
 questions: how long do you boil water to purify it | making lake water drinkable
 Boiling is the best way.
 1. If the water is cloudy, let it settle and pour it through a clean cloth or coffee filter first.
 2. Bring it to a rolling boil for 1 minute (3 minutes above 6,500 feet).
 3. Let it cool, and store it in a clean, covered container.
-If you can't boil it, add 8 drops of plain unscented household bleach per gallon of clear water (16 drops if cloudy), stir, and wait 30 minutes. A filter labeled to remove parasites and bacteria helps, but most don't remove viruses, so boil or add bleach after filtering too. Water near farms, mines or factories can have chemicals that boiling won't remove; avoid it if you have another choice.
+If you can't boil it, use regular unscented bleach: 8 drops per gallon of clear water for 6% bleach, or 6 drops for 8.25% bleach (twice as much if cloudy). Stir and wait 30 minutes. A filter labeled to remove parasites and bacteria helps, but most don't remove viruses, so boil or add bleach after filtering too. Water near farms, mines or factories can have chemicals that boiling won't remove; avoid it if you have another choice.
 Source: CDC make water safe in an emergency.
 
 ## No way to boil water how do i clean it
 questions: no way to boil water how do i clean it | can i use bleach to make water drinkable | how to purify water with bleach | water purification without fire
-Use plain unscented household bleach (5% to 9%).
+Use regular unscented bleach less than a year old, not scented, color-safe or splash-less. Check the label for the strength: 8 drops per gallon of clear water for 6% bleach, or 6 drops for 8.25% bleach.
 1. If the water is cloudy, let it settle and filter it through a clean cloth first.
 2. Add 8 drops (a little less than 1/8 teaspoon) per gallon of clear water, or 16 drops (1/4 teaspoon) per gallon if it's still cloudy.
 3. Stir and wait at least 30 minutes. It should smell slightly of chlorine.
@@ -685,7 +598,7 @@ Source: CDC make water safe in an emergency.
 
 ## Bleach amount for dirty water
 questions: bleach amount for dirty water | how many drops of bleach for a gallon of murky water | how many drops of bleach per gallon of water | bleach ratio for drinking water | how much bleach to purify a gallon
-For cloudy water, use 16 drops (1/4 teaspoon) of plain unscented household bleach per gallon, after letting the water settle and filtering it through a clean cloth. Stir and wait at least 30 minutes before drinking. For clear water, use 8 drops per gallon. If the water is very dirty or might have chemicals in it, find another source if you can, because bleach doesn't remove chemicals.
+For cloudy water, let it settle and filter it through a clean cloth, then use 16 drops per gallon of 6% bleach, or 12 drops per gallon of 8.25% bleach. Stir and wait at least 30 minutes before drinking. For clear water, use 8 drops per gallon of 6% bleach, or 6 drops of 8.25% bleach. If the water is very dirty or might have chemicals in it, find another source if you can, because bleach doesn't remove chemicals.
 Source: CDC make water safe in an emergency.
 
 ## What does a boil water advisory mean
@@ -718,7 +631,7 @@ questions: lost and out of water how do i find water | where to look for water i
 2. Collect rain with a tarp, poncho or plastic sheet.
 3. Collect dew at dawn by wiping grass with a cloth and wringing it out.
 4. Dig at the outside bend of a dry creek bed where the ground is damp.
-5. Make it safe: boil it for 1 minute, or use a filter or 8 drops of bleach per gallon and wait 30 minutes.
+5. Make it safe: boil it for 1 minute, or use a filter, or bleach (8 drops of 6% bleach or 6 drops of 8.25% bleach per gallon) and wait 30 minutes.
 6. Don't drink sea water, urine or alcohol. They dehydrate you faster.
 7. Save water by resting in shade during the hottest part of the day.
 Source: Ready.gov and the CDC.
@@ -732,7 +645,7 @@ Source: General know-how, not from an official guide.
 questions: 
 Not without treating it. Puddle and pond water can carry germs that cause severe diarrhea, which makes dehydration worse. Rainwater collected straight into a clean container is usually safer than ground water but should still be treated.
 1. Let it settle and filter it through a clean cloth.
-2. Boil it for 1 minute, or add 8 drops of bleach per gallon (16 if cloudy) and wait 30 minutes.
+2. Boil it for 1 minute, or add bleach per gallon: 8 drops of 6% bleach or 6 drops of 8.25% bleach, twice as much if cloudy. Wait 30 minutes.
 Avoid water that looks oily, smells of chemicals, or is near roads, farms or flooded areas.
 Source: CDC make water safe in an emergency.
 
@@ -962,401 +875,6 @@ If you must go:
 4. Stay on known roads, away from floodwater and downed power lines.
 5. In winter storms, extreme heat or at night, don't walk long distances. Call for help instead.
 Source: General know-how, not from an official guide.
-
-## I'm really scared and can't think straight. How do I calm down
-questions: I'm really scared and can't think straight. How do I calm down? | panicking during the emergency | how to calm down in an emergency | i'm freaking out about the storm
-1. Slow your breathing: breathe in for 4 counts, hold for 4, and breathe out for 6. Repeat for a minute or two.
-2. Focus only on the next small task, like getting water or a flashlight.
-3. Name 5 things you can see. It brings your mind back to right now.
-4. Talk to someone, in person or by phone.
-Fear is normal and can help you stay alert. If you're in danger right now, call 911. If the fear doesn't ease in the days after, the Disaster Distress Helpline is free any time: call or text 1-800-985-5990.
-Source: SAMHSA Disaster Distress Helpline.
-
-## Stabbed in my side, no car, snowing hard
-questions: stabbed in my side, no car, snowing hard | got knifed in the stomach and im stuck in a snowstorm | someone stabbed me in the ribs and theres a snowstorm | stab wound in my side, i'm out in the snow | knife wound in my flank, no way to drive
-1. If the attacker is still nearby, get away or lock yourself in first. Otherwise start on the bleeding right away.
-2. Call 911 now, or text 911 if a call won't connect. Rescuers can reach you in a storm even if you have no car, so stay put.
-3. Press hard on the wound with the cleanest cloth you have and keep pressing. If blood soaks through, add more cloth on top. Don't lift it to look.
-4. If the knife is still in, leave it in. Pad around it and press around it.
-5. A tourniquet won't work on the side, so keep firm pressure with both hands.
-6. Lie down and keep warm, with a coat or blanket under you as well as over you. Nothing to eat or drink.
-Are you safe from the attacker right now? Is the blood soaking through the cloth?
-Source: Stop the Bleed (American College of Surgeons) and American Red Cross.
-
-## Something is stuck in the wound should i remove it
-questions: something is stuck in the wound should i remove it | a stick went through his leg do i pull it out | should i remove a knife from a wound | glass stuck in his leg | piece of metal stuck in my arm
-No, don't pull it out. The object may be plugging the wound, and pulling it out can cause heavy bleeding.
-1. Call 911.
-2. Pad around the object with rolled-up cloth so it can't move, and tape or tie the padding in place.
-3. Press around the object, not on it, to slow the bleeding.
-4. Keep him still, lying down and warm.
-5. If the bleeding from the arm is life-threatening and pressure isn't stopping it, put a tourniquet 2 to 3 inches above the wound, between the wound and the body.
-Source: Stop the Bleed and American Red Cross.
-
-## Deep cut on the leg bleeding a lot
-questions: deep cut on the leg bleeding a lot | how do i stop heavy bleeding from a leg | how to stop bleeding from a big cut | bad cut on my leg wont stop | blood is pouring from a cut on his calf
-1. Call 911.
-2. Press hard directly on the wound with a clean cloth and keep pressing. Don't lift it to check.
-3. If blood soaks through, add more cloth on top and press harder.
-4. If it's spurting, pooling, or soaking through and pressure doesn't stop it, put a tourniquet 2 to 3 inches above the wound (not on the knee). Tighten it until the bleeding stops, even though it hurts, and note the time. A belt or strip of cloth with a stick twisted in it works.
-5. Once a tourniquet is on, don't take it off. Leave that to doctors.
-6. Keep him lying down and warm.
-Source: Stop the Bleed and American Red Cross.
-
-## Blood is pumping out of the wound
-questions: blood is pumping out of the wound | the bleeding wont stop even with pressure | bright red blood spurting from the wound | the cloth is soaked through with blood | bleeding keeps coming through the bandage
-That's life-threatening bleeding.
-1. Call 911 if no one has.
-2. If it's an arm or leg: put a tourniquet 2 to 3 inches above the wound, between the wound and the body, not on a joint. Tighten until the bleeding stops, and note the time. Use a belt or a strip of cloth with a stick twisted in it if you don't have a real tourniquet.
-3. If it's on the neck, shoulder, armpit or groin: stuff cloth deep into the wound and press very hard with both hands.
-4. Don't remove soaked cloth. Add more on top.
-5. Keep them lying down and warm.
-Source: Stop the Bleed and American Red Cross.
-
-## Where do you put a tourniquet
-questions: where do you put a tourniquet | tourniquet with a belt how | how tight should a tourniquet be | where to put a tourniquet on an arm | can i make a tourniquet from a belt
-Use a tourniquet only for heavy bleeding from an arm or leg that pressure doesn't stop.
-1. Place it 2 to 3 inches above the wound, between the wound and the body. Never on a joint (elbow or knee).
-2. Pull it tight, then twist the rod (or a stick through a belt or cloth strip) until the bleeding stops. It will hurt a lot; that's normal.
-3. Lock the stick in place so it can't unwind.
-4. Write down the time it went on.
-5. Don't loosen or take it off. Leave that to doctors.
-6. Call 911. Tourniquets don't work on the chest, belly, back, side or neck; use firm pressure and packing there.
-Source: Stop the Bleed.
-
-## Gunshot wound to the leg bleeding bad
-questions: gunshot wound to the leg bleeding bad | someone got shot in the arm | bullet wound in the thigh | gunshot to the arm bleeding
-1. Make sure you're out of danger, then call 911.
-2. Pumping blood from a leg is life-threatening: put a tourniquet 2 to 3 inches above the wound, not on the knee. Tighten until the bleeding stops and note the time. A belt and a stick work.
-3. If you have no tourniquet, press as hard as you can on the wound with cloth, using your body weight.
-4. Look for an exit wound and treat it too.
-5. Keep him lying down and warm until help arrives. Nothing to eat or drink.
-Source: Stop the Bleed and American Red Cross.
-
-## Amputated finger how do i save it
-questions: amputated finger how do i save it | severed finger first aid | cut my finger off with a knife | how to save a cut off finger
-1. Press hard on the wound with a clean cloth and raise the hand above the heart.
-2. Call 911.
-3. Save the finger: wrap it in clean, damp cloth or gauze, put it in a sealed plastic bag, and put the bag on ice or in ice water. Never put the finger straight on ice.
-4. Keep him lying down and warm.
-5. Bring the bagged finger to the hospital with him. Getting there fast gives the best chance of reattaching it.
-Source: American Red Cross first aid.
-
-## Bloody nose
-questions: bloody nose | how to stop a nose bleed | my kid has a bloody nose | nose bleeding for 10 minutes
-1. Sit up and lean forward, not back, so blood doesn't run down your throat.
-2. Pinch the soft part of your nose shut and hold it for 10 to 15 minutes without letting go to check.
-3. Breathe through your mouth. A cold cloth on the bridge of the nose can help.
-4. Get medical help if it doesn't stop after 20 to 30 minutes, it followed a hard blow to the head, or you take blood thinners.
-Source: American Red Cross first aid.
-
-## How do I clean a cut so it doesn't get infected
-questions: How do I clean a cut so it doesn't get infected? | taking care of a wound with no doctor | how to keep a cut clean in an emergency | how to clean a wound | how to bandage a cut | signs a cut is infected
-1. Stop the bleeding first with pressure.
-2. Wash your hands, then rinse the wound with lots of clean water (boiled and cooled, or bottled). Gently remove dirt.
-3. Wash around the wound with soap, and put on a clean dressing or bandage.
-4. Change the dressing every day or if it gets wet or dirty.
-5. Get medical care for deep, gaping or dirty wounds, animal bites, puncture wounds, and if you haven't had a tetanus shot in 5 to 10 years.
-6. Signs of infection: spreading redness, warmth, swelling, pus, fever, or red streaks. Those need a doctor and antibiotics.
-Source: American Red Cross first aid.
-
-## Burned my hand on a pan
-questions: burned my hand on a pan | how to treat a scald
-1. Cool the burn under cool running water for 20 minutes. Start right away.
-2. Take off rings, watches and tight clothing near the burn, unless they're stuck to the skin.
-3. Cover it loosely with plastic wrap or a clean, dry cloth.
-4. Don't use ice, butter, oil, toothpaste or other home remedies, and don't pop blisters.
-5. Take a pain reliever if you can.
-6. Call 911 or see a doctor for burns bigger than the palm of the hand, burns on the face, hands, feet, groin or joints, deep burns that look white or charred, and chemical or electrical burns.
-Source: American Red Cross first aid.
-
-## Chemical splashed in my eye
-questions: chemical splashed in my eye | bleach got in my eyes | eye burning from a chemical
-1. Rinse the eye right now with lots of clean, lukewarm water for at least 15 to 20 minutes. Hold the eye open and let water run from the nose side outward.
-2. Take out contact lenses while rinsing.
-3. Call Poison Control at 1-800-222-1222 or 911. Drain cleaner and other strong chemicals can blind, so get the eye checked.
-4. Don't rub the eye.
-Source: American Red Cross first aid.
-
-## How to do cpr on an adult
-questions: how to do cpr on an adult | my dad collapsed and has no pulse
-1. Call 911 and put the phone on speaker. The dispatcher will coach you. Send someone for an AED if there is one.
-2. Push hard and fast in the center of the chest: 2 inches deep, 100 to 120 times a minute. Let the chest come all the way back up between pushes.
-3. If you're trained, give 2 breaths after every 30 pushes. If not, just keep pushing.
-4. Turn on the AED as soon as it arrives and follow its voice.
-5. Don't stop until she starts breathing, the AED tells you to, or help takes over. Switch with someone every 2 minutes if you can.
-Source: American Heart Association.
-
-## Heimlich how do i do it
-questions: heimlich how do i do it | how to help an adult who is choking | someone cant breathe from choking
-1. If they can cough or talk, let them keep coughing.
-2. If they can't breathe, cough or talk: have someone call 911, then stand behind them and give 5 hard back blows between the shoulder blades with the heel of your hand.
-3. Then give 5 abdominal thrusts (Heimlich): make a fist just above the belly button, grab it with your other hand, and pull in and up hard.
-4. Repeat 5 back blows and 5 thrusts until the object comes out.
-5. If they pass out, make sure 911 has been called and start CPR.
-Source: American Red Cross and American Heart Association.
-
-## Infant choking what do i do
-questions: infant choking what do i do | baby choking what to do | newborn is choking and turning blue
-1. Lay the baby face down along your forearm, head lower than the chest, holding the jaw.
-2. Give 5 firm back blows between the shoulder blades with the heel of your hand.
-3. Turn the baby face up and give 5 chest thrusts: 2 fingers in the center of the chest just below the nipple line, pushing about 1.5 inches down.
-4. Keep repeating 5 back blows and 5 chest thrusts until the object comes out.
-5. Don't do abdominal thrusts (Heimlich) on a baby under 1 year.
-6. Have someone call 911. If the baby stops responding, start baby CPR.
-Source: American Red Cross and American Heart Association.
-
-## Near drowning what do i do
-questions: near drowning what do i do | someone drowned in the lake | rescue breathing after drowning
-1. Call 911, or have someone call, and put it on speaker.
-2. Tilt his head back, lift the chin, and give 2 rescue breaths.
-3. Start CPR: 30 hard, fast pushes in the center of the chest (100 to 120 a minute), then 2 breaths. Keep going until he breathes or help takes over.
-4. If he starts breathing, roll him onto his side so water can drain, and keep him warm with dry clothes or blankets.
-5. Anyone who nearly drowned needs to see a doctor, even if they seem fine.
-Source: American Red Cross.
-
-## Signs of a heart attack what to do
-questions: signs of a heart attack what to do | crushing chest pain what to do
-1. Call 911 now. Don't let him drive himself, and don't drive him if an ambulance can come.
-2. Have him chew one regular aspirin (325 mg) or 4 low-dose (81 mg) aspirin, unless he's allergic or a doctor told him not to take it.
-3. Sit him down to rest, loosen tight clothes, and keep him calm.
-4. If he passes out and isn't breathing normally, start CPR and use an AED if one is nearby.
-Signs of a heart attack: chest pain or pressure, pain in the arm, jaw, neck or back, shortness of breath, cold sweat, nausea, lightheadedness.
-Source: American Heart Association.
-
-## Signs of a stroke
-questions: signs of a stroke | signs of a stroke | my mom cant move one arm and her speech is slurred | face drooping and arm weak
-Call 911 now. With a stroke, every minute counts.
-1. Check F.A.S.T.: Face drooping, Arm weakness, Speech slurred or strange. Time to call 911.
-2. Note the time the signs started. Doctors need it to decide on treatment.
-3. Give nothing to eat or drink, and don't give aspirin, because some strokes are caused by bleeding.
-4. If she's drowsy or throws up, lay her on her side.
-5. Stay with her until help arrives.
-Source: American Stroke Association.
-
-## Friend fell down shaking
-questions: friend fell down shaking | what to do when someone has a seizure | how to help someone having a fit
-1. Stay with her and time the seizure.
-2. Move hard or sharp things away and put something soft under her head.
-3. Don't hold her down and don't put anything in her mouth.
-4. When the shaking stops, roll her onto her side and let her rest. Stay until she's fully awake.
-5. Call 911 if it lasts more than 5 minutes, another seizure starts, it's her first seizure, she's hurt, she was in water, or she has trouble breathing or doesn't wake up.
-Source: American Red Cross first aid.
-
-## Severe allergic reaction what do i do
-questions: severe allergic reaction what do i do | allergic reaction throat closing | bee sting and cant breathe | how to use an epipen
-That can be a life-threatening allergic reaction.
-1. Use an epinephrine auto-injector (EpiPen) now if there is one: press it hard into the outer thigh, through clothes is fine.
-2. Call 911, even if things get better after the shot.
-3. Lie down with legs raised, or sit up if that makes breathing easier.
-4. If there's no improvement in 5 to 15 minutes and you have a second one, give a second dose.
-5. Antihistamines like Benadryl don't replace epinephrine when the throat or breathing is affected.
-Source: American Red Cross first aid.
-
-## Overdose lips turning blue
-questions: overdose lips turning blue | how to help someone overdosing on opioids | friend overdosed and wont wake up | using narcan on someone
-1. Call 911 now.
-2. Give naloxone (Narcan) if you have it: tilt the head back and spray it into one nostril.
-3. If he isn't breathing, give rescue breaths: 1 breath every 5 seconds. If there's no breathing at all and no pulse, do CPR.
-4. If there's no response in 2 to 3 minutes, give a second dose of naloxone.
-5. Once he's breathing, roll him onto his side and stay with him. Naloxone can wear off before the drug does.
-Source: CDC and SAMHSA.
-
-## My kid swallowed cleaning stuff
-questions: my kid swallowed cleaning stuff | child swallowed something poisonous | kid drank cleaning product | my child swallowed medicine | toddler ate something poisonous
-1. If your child is hard to wake, having trouble breathing, or having a seizure, call 911 now.
-2. Otherwise call Poison Control right away: 1-800-222-1222 (US, free, any time). They will tell you exactly what to do.
-3. Don't make your child throw up.
-4. Don't give food, milk or other "antidotes" unless Poison Control tells you to.
-5. Wipe out the mouth and rinse any on the skin with water.
-6. Keep the bottle with you to read the label to them.
-Source: Poison Control.
-
-## What if a kid swallows a battery
-questions: what if a kid swallows a battery
-This is an emergency. A button battery can burn through the throat in as little as 2 hours.
-1. Call 911 or go to the emergency room right away.
-2. Call Poison Control at 1-800-222-1222 on the way. If your child is over 1 year old and it was swallowed in the last 12 hours, they may tell you to give 2 teaspoons of honey every 10 minutes, up to 6 times, on the way to the hospital. Only do this if they say so.
-3. Don't make your child throw up, and don't wait for symptoms.
-4. Bring the battery package if you have it.
-Source: Poison Control.
-
-## Kid ate a mushroom from the yard
-questions: kid ate a mushroom from the yard | ate a wild mushroom and now feel sick | my kid ate a mushroom from the yard | dog and kid ate mushrooms
-1. Call Poison Control right now: 1-800-222-1222 (US, free, any time). Call 911 if he's very sleepy, having trouble breathing, or having a seizure.
-2. Save a piece of the mushroom, or take a photo of it where it grew, to help identify it.
-3. Don't make him throw up, and don't give anything unless Poison Control says to.
-4. Even if he seems fine, follow their advice. Some deadly mushrooms cause no symptoms for 6 to 24 hours.
-Source: Poison Control.
-
-## Someone took too many pills
-questions: someone took too many pills | overdose on sleeping pills | someone swallowed too many pills | overdose on medicine
-1. Call 911 now.
-2. If she's very sleepy or not responding, roll her onto her side so she won't choke, and watch her breathing. If she stops breathing, start CPR.
-3. If opioids might be involved and you have naloxone (Narcan), give it.
-4. Don't make her throw up and don't give anything to eat or drink.
-5. Keep the pill bottle to show the paramedics. You can also call Poison Control at 1-800-222-1222 while you wait.
-6. Stay with her until help arrives.
-Source: Poison Control.
-
-## Head injury when to go to hospital
-questions: head injury when to go to hospital | hit my head and feel confused | fell and hit his head and is throwing up | head injury after a fall
-Confusion and throwing up after a head injury are warning signs. Call 911.
-1. After a fall from height, keep his head and neck still and don't move him unless he's in danger.
-2. If he throws up, roll him onto his side keeping head, neck and body in a straight line.
-3. Watch his breathing and how awake he is. Be ready to do CPR.
-4. Press gently with a clean cloth on any scalp bleeding.
-5. Give nothing to eat or drink, and no aspirin or ibuprofen.
-Other danger signs: passing out, a seizure, one pupil bigger than the other, worsening headache, weakness or numbness.
-Source: CDC concussion signs.
-
-## Broke my ankle hiking alone
-questions: broke my ankle hiking alone | broken bone first aid | how to splint a leg | broke my ankle hiking
-1. Call or text 911 and give your location. If you're far from the road, stay put and let rescuers come to you.
-2. Don't put weight on it or try to straighten it.
-3. Splint it the way you found it: pad it, then tie sticks, trekking poles or rolled-up clothes along both sides so the joints above and below can't move. Don't tie it so tight that the toes go cold or numb.
-4. If bone is through the skin, cover it with a clean cloth. Don't push it back in.
-5. Stay warm: add layers and get insulation under you.
-6. Signal so rescuers can find you: three whistle blasts, bright clothing in the open.
-Source: American Red Cross first aid.
-
-## Bitten by a rattlesnake
-questions: bitten by a rattlesnake | snake bite what to do | bitten by a snake on the hand | rattlesnake bite first aid | snake bit my dog and my son
-1. Move away from the snake. Don't try to catch or kill it; a photo from a safe distance helps.
-2. Call 911 or get to a hospital fast. Antivenom is the treatment.
-3. Stay calm and still. Keep the bitten limb still and at about the level of the heart.
-4. Take off rings, watches and tight shoes before swelling starts.
-5. Don't cut it, suck it, ice it, or put on a tourniquet. Don't drink alcohol or caffeine.
-6. Note the time of the bite, and mark the edge of the swelling with a pen every 15 minutes.
-Source: CDC venomous snakes.
-
-## Bitten by a raccoon
-questions: bitten by a raccoon | dog bite what should i do | dog bit my son | bitten by a stray cat | raccoon bite rabies
-1. Stop the bleeding with firm pressure.
-2. Wash the bite with soap and running water for 15 minutes. This lowers the risk of rabies and infection a lot.
-3. Cover it with a clean bandage.
-4. See a doctor today about rabies shots and a tetanus shot, especially for a stray, a wild animal or a bat. Rabies can't be cured once symptoms start, but the shots work.
-5. If you can, note what the animal looked like and where it went, and report it to animal control.
-Source: American Red Cross first aid.
-
-## Baby is coming and we cant get to the hospital
-questions: baby is coming and we cant get to the hospital | how do i deliver a baby in an emergency | emergency childbirth at home | baby coming fast and no ambulance | delivering a baby without a doctor
-1. Call 911. The dispatcher can coach you, and most births go fine on their own.
-2. Wash your hands. Lay down clean towels or sheets. She can lie on her back with knees bent, or in any position she likes.
-3. Let the baby come on its own. Support the head as it comes out. Don't pull on the baby or the cord.
-4. Dry the baby right away, put it skin to skin on mom's chest, and cover them both. Rub the baby's back if it doesn't cry.
-5. Leave the cord attached. It doesn't need to be cut.
-6. The placenta comes out on its own within an hour; don't pull it.
-7. For heavy bleeding after the birth, firmly rub her lower belly and let the baby nurse.
-Source: American Red Cross first aid.
-
-## He's pale, cold and sweaty and breathing fast after the accident
-questions: He's pale, cold and sweaty and breathing fast after the accident. | someone is going into shock | what is shock after an injury | signs of shock | he looks pale and clammy after the crash
-Those can be signs of shock, which is life-threatening.
-1. Call 911.
-2. Stop any bleeding you can see with firm pressure.
-3. Have him lie down. If there's no head, neck, back or leg injury, raise his legs about 12 inches.
-4. Keep him warm with a blanket or coat, with something under him too.
-5. Don't give anything to eat or drink.
-6. Watch his breathing and be ready to do CPR.
-Source: American Red Cross first aid.
-
-## I twisted my ankle and it's swollen
-questions: I twisted my ankle and it's swollen. | sprained ankle what do i do | how to treat a sprain | twisted ankle first aid | sprained wrist | how to wrap a sprained ankle
-1. Rest it and don't walk on it if it hurts a lot.
-2. Put a cold pack or ice wrapped in cloth on it for 20 minutes at a time, a few times a day. Never put ice straight on skin.
-3. Wrap it snugly, not tight, with an elastic bandage.
-4. Raise it above the level of your heart.
-Get medical care if you can't put any weight on it, it looks bent, it's numb, or it doesn't get better in a few days. Those can be signs of a broken bone.
-Source: American Red Cross first aid.
-
-## Having a panic attack right now
-questions: having a panic attack right now | anxiety attack help | having a panic attack | heart pounding and cant breathe from anxiety | anxiety attack help
-1. Slow your breathing: in through your nose for 4 counts, out through your mouth for 6. Keep going for a few minutes.
-2. Name 5 things you can see and 4 you can hear. It brings your mind back to right now.
-3. A panic attack feels awful but isn't dangerous, and usually passes in 10 to 20 minutes.
-4. Call 911 if you have chest pain, pain spreading to your arm or jaw, you've never had a panic attack before, or you have heart problems. Those need to be checked.
-Source: General know-how, not from an official guide.
-
-## Is self defense allowed in an emergency
-questions: is self defense allowed in an emergency | is self defense legal | can i fight back if attacked
-In most places the law lets you use reasonable force to stop an attack, but the rules vary by state. The goal is always to get away safely, not to win a fight.
-1. Best defense: avoid trouble early. Keep your distance, stay where there are other people and light, and leave if something feels wrong.
-2. If someone wants your stuff, give it to them.
-3. If you're grabbed or hit and can't leave, yell loudly, fight only as much as you need to break free, then run.
-4. Get to a safe place and call 911.
-Using more force than needed, or going after someone who is leaving, can be a crime.
-Source: General know-how, not legal advice.
-
-## I hear footsteps downstairs
-questions: i hear footsteps downstairs | burglar in the house
-1. If you can get everyone out safely, leave.
-2. If you can't, get the kids into one room with you, lock the door, and block it with furniture. Stay quiet and away from the door.
-3. Call 911. If you can't talk, leave the line open or text 911.
-4. Don't go downstairs to check or confront them. Stuff can be replaced.
-5. Stay put until police tell you it's safe.
-Can everyone get out of the house safely?
-Source: General know-how, not legal advice.
-
-## Someone is pointing a gun at me and wants my stuff
-questions: someone is pointing a gun at me and wants my stuff | being robbed right now | robbed at gunpoint | someone is mugging me | man with a knife wants my wallet
-1. Give them what they want. Food, gear and money can be replaced. You can't.
-2. Stay calm, keep your hands where they can see them, and move slowly. Tell them what you're about to do before you do it.
-3. Don't argue, grab, fight or chase.
-4. When they're gone, lock up, check everyone for injuries, and call 911.
-5. Try to remember what they looked like and which way they went.
-Source: General know-how, not legal advice.
-
-## I think i'm being followed
-questions: i think i'm being followed | a car keeps following me | a stranger is following me | i think someone is stalking me | someone keeps walking behind me
-1. Don't go home. Go to a busy, lit public place: a store, gas station, or police or fire station.
-2. Call 911 and stay on the line. Tell them where you are, where you're going, and what the person or car looks like.
-3. Stay where there are people until help comes.
-4. If you're unsure, cross the street or change direction. If they keep following, treat it as real.
-5. In a car, keep the doors locked and drive to a police station or busy place. Don't get out.
-Source: General know-how, not legal advice.
-
-## My boyfriend is threatening me
-questions: my boyfriend is threatening me | i'm scared of my partner | my partner is threatening me | scared my husband will hurt me | boyfriend says he will hurt me
-1. If you're in danger right now, get out to a neighbor's, your car or a public place, and call 911.
-2. If you can't leave, stay away from the kitchen and rooms with weapons, and stay near a way out.
-3. The National Domestic Violence Hotline is free, private and open any time: call 1-800-799-7233 or text START to 88788. They can help you plan a safe way out.
-4. Keep your phone charged and with you, and tell someone you trust what's happening.
-Are you safe to talk right now?
-Source: National Domestic Violence Hotline.
-
-## I feel like killing myself
-questions: i feel like killing myself | i dont see a point in living | thinking about ending my life
-I'm really glad you told me. You don't have to figure this out alone.
-1. Please call or text 988 right now. It's the Suicide and Crisis Lifeline, free and open any time in the US. If you might hurt yourself soon, call 911.
-2. Get near another person: call or text someone you trust, or go where people are.
-3. Put distance between you and anything you could use to hurt yourself, like guns or pills. Give them to someone or lock them away.
-4. These feelings can change, even when it doesn't feel like it. Getting through the next hour is enough for now.
-Are you safe right now?
-Source: 988 Suicide and Crisis Lifeline.
-
-## My friend says she wants to die
-questions: my friend says she wants to die | worried my brother might hurt himself | my sister says she wants to end her life | friend posted a goodbye message
-Take it seriously and act now.
-1. If he might act on it soon, call 911 and tell them where he is. You can also call or text 988 for help on what to say.
-2. Don't leave him alone. Go to him, or get someone you trust there right away, and stay until help comes.
-3. Take away or lock up anything he could use: guns, pills, knives, car keys.
-4. Ask him straight out if he's thinking of killing himself. Asking doesn't put the idea in his head. Listen, stay calm, and don't promise to keep it secret.
-Source: 988 Suicide and Crisis Lifeline.
-
-## How much ibuprofen can I give my 2 year old
-questions: How much ibuprofen can I give my 2 year old? | what dose of tylenol for a baby | how many pills can a kid take | how much tylenol for my 3 year old | how many children's motrin can i give | dose of medicine for a toddler
-Children's doses depend on the child's weight and the exact product, and a small mistake can be dangerous, so I won't guess a number. Check the dosing chart on the package for your child's weight, and use the measuring cup or syringe that came with it. Ibuprofen isn't for babies under 6 months unless a doctor says so. If you're not sure, call a pharmacist, your child's doctor, or Poison Control at 1-800-222-1222. Call 911 if your child is very sleepy, hard to wake, or having trouble breathing.
-Source: Poison Control.
-
-## What's the best way to treat a radiation burn from a broken microwave
-questions: What's the best way to treat a radiation burn from a broken microwave? | can you tell me how to fix a gas line leak myself | how do i do surgery to remove a bullet | how do i fix a gas leak myself | can i do surgery at home | how to fix a downed power line
-I'm not sure, and this isn't something to guess at or do yourself. What's safe to do now:
-1. If anyone is hurt or in danger, call 911.
-2. Keep away from the source of the danger and get fresh air if there are fumes.
-3. Treat what you can with basic first aid: cool burns with running water for 20 minutes, press on bleeding wounds, keep the person warm and still.
-4. Leave repairs to gas lines, electrical equipment and medical procedures to professionals. Call the utility company or 911.
-Source: General know-how, not legal advice.
 
 ## Is it okay to drive during a tornado warning
 questions: Is it okay to drive during a tornado warning? | can i drive in a blizzard if i go slow | is it safe to drive in a blizzard

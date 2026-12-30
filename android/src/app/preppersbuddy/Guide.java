@@ -17,7 +17,9 @@ public final class Guide {
         "You are Prepper's Buddy, an offline emergency and survival helper. "
         + "Answer from the guide notes, which come from Ready.gov, FEMA, the CDC, the National Weather Service "
         + "and the Red Cross. Put the most important step first and be specific. Say when to call 911. "
-        + "Never give advice that hurts anyone.";
+        + "Never give advice that hurts anyone. "
+        + "When the notes have an emergency card's steps, only reword those steps and add no new ones. "
+        + "This app only covers disasters. Never give medical or first-aid advice: if someone is hurt or sick, say to call 911.";
 
     static final Set<String> STOP_WORDS = new HashSet<>(Arrays.asList((
         "a an the and or of to in on at for is are be i my me we you it this that "
@@ -98,11 +100,19 @@ public final class Guide {
     public static final class Hit {
         public final double score;
         public final Page page;
+        public final int number;
 
-        Hit(double score, Page page) {
+        Hit(double score, Page page, int number) {
             this.score = score;
             this.page = page;
+            this.number = number;
         }
+    }
+
+    public static final class Relevance {
+        public String level = "none";
+        public double coverage = 0.0;
+        public Integer page;
     }
 
     public static List<String> splitWords(String text) {
@@ -141,9 +151,24 @@ public final class Guide {
     private final List<Integer> questionLengths = new ArrayList<>();
     private final List<Integer> questionOwner = new ArrayList<>();
     private final double averageQuestionLength;
+    public final List<Set<String>> pageTopics = new ArrayList<>();
+    public final List<Set<String>> pageWho = new ArrayList<>();
+    public final List<Set<String>> pageVocab = new ArrayList<>();
+    public final List<Boolean> pagePrepare = new ArrayList<>();
+    final Safety safety;
 
-    public Guide(List<Page> pages) {
+    public Guide(List<Page> pages, Safety safety) {
         this.pages = pages;
+        this.safety = safety;
+        for (Page page : pages) {
+            String about = (page.t + ", " + page.k + ", " + Util.join(", ", page.q)).replace("*", "");
+            pageTopics.add(new HashSet<>(Situation.topicsIn(safety, about)));
+            pageWho.add(new HashSet<>(Situation.whoIn(safety, page.t + ", " + page.k)));
+            pagePrepare.add(safety.prepare.matcher(Safety.clean(page.t + " " + Util.join(" ", page.q))).find());
+            Set<String> vocab = new HashSet<>();
+            for (String w : splitWords(page.t + " " + page.k + " " + Util.join(" ", page.q) + " " + page.x)) vocab.add(stem(w));
+            pageVocab.add(vocab);
+        }
         long total = 0;
         for (int number = 0; number < pages.size(); number++) {
             Page page = pages.get(number);
@@ -187,9 +212,20 @@ public final class Guide {
         averageQuestionLength = (double) questionTotal / Math.max(1, questionOwner.size());
     }
 
-    public List<Hit> search(String question, int howMany) {
+    double rarity(String word) {
+        List<int[]> matches = wordToPages.get(word);
+        int found = matches == null ? 0 : matches.size();
+        return Math.log(1 + (pages.size() - found + 0.5) / (found + 0.5));
+    }
+
+    public List<Hit> search(String question, int howMany, Situation situation) {
         List<String> questionWords = splitWords(question);
         LinkedHashMap<String, Double> terms = count(questionWords);
+        if (situation != null && situation.temperatureF != null) {
+            String[] add = situation.temperatureF <= 40 ? new String[] {"cold", "warm", "freezing"}
+                : situation.temperatureF >= 90 ? new String[] {"heat", "hot", "cool"} : new String[0];
+            for (String word : add) terms.put(stem(word), Util.get(terms, stem(word), 0.0) + 1.0);
+        }
         for (String word : questionWords) {
             String related = RELATED_WORDS.get(word);
             if (related == null) continue;
@@ -237,6 +273,22 @@ public final class Guide {
         for (Map.Entry<Integer, Double> e : scores.entrySet()) {
             if ("note".equals(pages.get(e.getKey()).s)) e.setValue(e.getValue() * 1.6);
         }
+        if (situation != null) {
+            Set<String> wanted = new HashSet<>(situation.mainTopics());
+            for (Map.Entry<Integer, Double> e : scores.entrySet()) {
+                Set<String> page = pageTopics.get(e.getKey());
+                double value = e.getValue();
+                if (!wanted.isEmpty()) {
+                    int shared = 0;
+                    for (String topic : wanted) if (page.contains(topic)) shared++;
+                    if (shared > 0) value *= 1 + 0.8 * Math.min(shared, 3);
+                    else if (!page.isEmpty()) value *= 0.35;
+                }
+                if (situation.petPatient != pageWho.get(e.getKey()).contains("pet")) value *= 0.4;
+                if (situation.prepare && pagePrepare.get(e.getKey())) value *= 1.2;
+                e.setValue(value);
+            }
+        }
 
         List<Integer> order = new ArrayList<>(scores.keySet());
         Collections.sort(order, new java.util.Comparator<Integer>() {
@@ -247,9 +299,81 @@ public final class Guide {
         });
         List<Hit> hits = new ArrayList<>();
         for (int i = 0; i < Math.min(howMany, order.size()); i++) {
-            hits.add(new Hit(scores.get(order.get(i)), pages.get(order.get(i))));
+            hits.add(new Hit(scores.get(order.get(i)), pages.get(order.get(i)), order.get(i)));
         }
         return hits;
+    }
+
+    public Relevance relevance(String question, List<Hit> results, Situation situation) {
+        double top = results.isEmpty() ? 0 : results.get(0).score;
+        List<Relevance> judged = new ArrayList<>();
+        for (int i = 0; i < Math.min(3, results.size()); i++) {
+            Hit hit = results.get(i);
+            if (hit.score < 0.5 * top) break;
+            Relevance r = pageRelevance(question, hit.number, situation);
+            r.page = hit.number;
+            judged.add(r);
+        }
+        if (judged.isEmpty()) return new Relevance();
+        int best = 0;
+        for (Relevance r : judged) best = Math.max(best, levelOrder(r.level));
+        for (Relevance r : judged) if (levelOrder(r.level) == best) return r;
+        return judged.get(0);
+    }
+
+    static int levelOrder(String level) {
+        return level.equals("answer") ? 2 : level.equals("related") ? 1 : 0;
+    }
+
+    Relevance pageRelevance(String question, int number, Situation situation) {
+        Relevance r = new Relevance();
+        LinkedHashMap<String, Object[]> weights = new LinkedHashMap<>();
+        for (String word : splitWords(question)) {
+            if (safety.genericWords.contains(word)) continue;
+            weights.put(stem(word), new Object[] {rarity(stem(word)), word});
+        }
+        Set<String> wanted = new HashSet<>(situation.mainTopics());
+        wanted.remove("car");
+        Set<String> shared = new HashSet<>();
+        for (String topic : wanted) if (pageTopics.get(number).contains(topic)) shared.add(topic);
+        if (weights.isEmpty()) {
+            r.level = shared.isEmpty() ? "none" : "answer";
+            return r;
+        }
+        Set<String> vocab = pageVocab.get(number);
+        Set<String> explained = new HashSet<>();
+        for (String topic : shared) {
+            List<String> spans = situation.spans.get(topic);
+            if (spans == null) continue;
+            for (String span : spans) for (String w : splitWords(span)) explained.add(stem(w));
+        }
+        double total = 0, covered = 0;
+        for (Map.Entry<String, Object[]> e : weights.entrySet()) {
+            double weight = (Double) e.getValue()[0];
+            String word = (String) e.getValue()[1];
+            total += weight;
+            if (vocab.contains(e.getKey()) || explained.contains(e.getKey())) {
+                covered += weight;
+            } else {
+                String related = RELATED_WORDS.get(word);
+                boolean any = false;
+                if (related != null) for (String rw : related.split(" ")) if (vocab.contains(stem(rw))) any = true;
+                if (any) covered += 0.5 * weight;
+            }
+        }
+        double coverage = covered / total;
+        r.coverage = coverage;
+        if (!wanted.isEmpty()) {
+            if (shared.equals(wanted) && coverage >= safety.relatedCoverage) r.level = "answer";
+            else if (!shared.isEmpty() && coverage >= safety.answerCoverage) r.level = "answer";
+            else if (!shared.isEmpty() || coverage >= safety.answerCoverage) r.level = "related";
+            else r.level = "none";
+            return r;
+        }
+        if (coverage >= safety.noTopicAnswer && weights.size() >= 2) r.level = "answer";
+        else if (coverage >= safety.noTopicRelated) r.level = "related";
+        else r.level = "none";
+        return r;
     }
 
     static List<String> whitespaceWords(String text) {
@@ -258,21 +382,30 @@ public final class Guide {
         return words;
     }
 
-    public static List<String> buildNotes(List<Hit> results) {
-        List<String> notes = new ArrayList<>();
+    public List<String[]> buildNotes(List<Hit> results, Situation situation) {
+        List<String[]> picked = new ArrayList<>();
         int used = 0;
         double best = results.isEmpty() ? 0 : results.get(0).score;
-        for (int i = 0; i < Math.min(3, results.size()); i++) {
+        Set<String> wanted = situation == null ? new HashSet<String>() : new HashSet<>(situation.mainTopics());
+        Set<String> covered = new HashSet<>();
+        for (int i = 0; i < Math.min(6, results.size()); i++) {
+            if (picked.size() >= 3) break;
             Hit hit = results.get(i);
-            if (hit.score < 0.75 * best) continue;
-            List<String> words = whitespaceWords(hit.page.x);
-            String text = Util.join(" ", words.subList(0, Math.min(200, words.size())));
-            int textWords = whitespaceWords(text).size();
-            if (!notes.isEmpty() && used + textWords > 320) break;
-            notes.add("[" + hit.page.t + "]\n" + text);
-            used += textWords;
+            Set<String> topics = pageTopics.get(hit.number);
+            Set<String> fresh = new HashSet<>();
+            for (String topic : wanted) if (topics.contains(topic) && !covered.contains(topic)) fresh.add(topic);
+            if (!picked.isEmpty() && hit.score < 0.75 * best && !(!fresh.isEmpty() && hit.score >= 0.4 * best)) continue;
+            if (picked.isEmpty() || hit.score >= 0.75 * best || !fresh.isEmpty()) {
+                List<String> words = whitespaceWords(hit.page.x);
+                String text = Util.join(" ", words.subList(0, Math.min(200, words.size())));
+                int textWords = whitespaceWords(text).size();
+                if (!picked.isEmpty() && used + textWords > 320) continue;
+                picked.add(new String[] {"[" + hit.page.t + "]\n" + text, "[" + hit.page.t + "]\n" + hit.page.x});
+                used += textWords;
+                covered.addAll(topics);
+            }
         }
-        return notes;
+        return picked;
     }
 
     public static List<Hit> sameSubjectFirst(List<Hit> results, String cardTitle) {
@@ -302,33 +435,77 @@ public final class Guide {
         public String card;
     }
 
-    public static List<String[]> buildMessages(String question, List<Hit> results, List<Turn> history, String cardText, String onScreen) {
-        List<String[]> messages = new ArrayList<>();
-        messages.add(new String[] {"system", SYSTEM_PROMPT});
+    public static final int CONTEXT_TOKENS = 2048;
+    public static final int ANSWER_TOKENS = 320;
+    public static final int PROMPT_ROOM = CONTEXT_TOKENS - ANSWER_TOKENS - 16;
+
+    public static int estimateTokens(String text) {
+        return text.getBytes(java.nio.charset.StandardCharsets.UTF_8).length * 10 / 28 + 4;
+    }
+
+    public static final class Budget {
+        public int room = PROMPT_ROOM;
+        public int required;
+        public int pagesKept, pagesDropped, turnsKept, turnsDropped;
+        public int estimated;
+        public boolean tooLong;
+        public List<Integer> kept = new ArrayList<>();
+    }
+
+    public static List<String[]> buildMessages(String question, List<String> pages, List<Turn> history, String cardNotes,
+                                               String mathNote, String onScreen, Budget budget) {
+        List<String> required = new ArrayList<>();
+        if (cardNotes != null && !cardNotes.isEmpty()) required.add(cardNotes);
+        if (mathNote != null && !mathNote.isEmpty()) required.add(mathNote);
+        String ending = "";
+        if (onScreen != null) ending += "\n\nAlready on screen: " + onScreen;
+        ending += "\n\nQuestion: " + question;
+        int used = estimateTokens(SYSTEM_PROMPT) + estimateTokens("Guide notes:\n" + Util.join("\n\n", required) + ending) + 8;
+        budget.required = used;
+        if (used > PROMPT_ROOM) {
+            budget.tooLong = true;
+            return null;
+        }
+        List<String> notes = new ArrayList<>(required);
+        for (int number = 0; number < pages.size(); number++) {
+            String page = pages.get(number);
+            int cost = estimateTokens(page) + 2;
+            if (used + cost <= PROMPT_ROOM) {
+                notes.add(page);
+                used += cost;
+                budget.pagesKept++;
+                budget.kept.add(number);
+            } else {
+                budget.pagesDropped++;
+            }
+        }
+        List<String[]> turns = new ArrayList<>();
         int from = Math.max(0, history.size() - 3);
-        for (Turn turn : history.subList(from, history.size())) {
+        List<Turn> recent = history.subList(from, history.size());
+        for (int i = recent.size() - 1; i >= 0; i--) {
+            Turn turn = recent.get(i);
             List<String> words = whitespaceWords(turn.a == null ? "" : turn.a);
             String answer = Util.join(" ", words.subList(0, Math.min(80, words.size())));
-            String q = turn.q == null ? "" : turn.q;
-            messages.add(new String[] {"user", q.length() > 300 ? q.substring(0, 300) : q});
-            messages.add(new String[] {"assistant", answer.isEmpty() ? "OK." : answer});
+            if (answer.isEmpty()) answer = "OK.";
+            String asked = turn.q == null ? "" : turn.q;
+            if (asked.length() > 300) asked = asked.substring(0, 300);
+            int cost = estimateTokens(asked) + estimateTokens(answer) + 10;
+            if (used + cost <= PROMPT_ROOM) {
+                turns.add(0, new String[] {asked, answer});
+                used += cost;
+                budget.turnsKept++;
+            } else {
+                budget.turnsDropped++;
+            }
         }
-        List<String> notes;
-        if (cardText != null) {
-            String cardTitle = cardText.split("\n", -1)[0].replaceAll("^[\\[\\]]+", "").replaceAll("[\\[\\]]+$", "");
-            List<Hit> others = new ArrayList<>();
-            for (Hit hit : results) if (!hit.page.t.equals(cardTitle)) others.add(hit);
-            notes = new ArrayList<>();
-            notes.add(cardText);
-            List<String> extra = buildNotes(sameSubjectFirst(others, cardTitle));
-            if (!extra.isEmpty()) notes.add(extra.get(0));
-        } else {
-            notes = buildNotes(results);
+        List<String[]> messages = new ArrayList<>();
+        messages.add(new String[] {"system", SYSTEM_PROMPT});
+        for (String[] turn : turns) {
+            messages.add(new String[] {"user", turn[0]});
+            messages.add(new String[] {"assistant", turn[1]});
         }
-        String message = "Guide notes:\n" + Util.join("\n\n", notes);
-        if (onScreen != null) message += "\n\nAlready on screen: " + onScreen;
-        message += "\n\nQuestion: " + question;
-        messages.add(new String[] {"user", message});
+        messages.add(new String[] {"user", "Guide notes:\n" + Util.join("\n\n", notes) + ending});
+        budget.estimated = used;
         return messages;
     }
 

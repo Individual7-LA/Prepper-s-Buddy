@@ -1,19 +1,17 @@
 import os
+import re
 import sys
 import threading
-import time
 
-from PySide6.QtCore import QObject, QPoint, QRect, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QFont, QGuiApplication, QIcon, QKeyEvent, QPixmap
+from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtGui import QFont, QGuiApplication, QIcon, QKeyEvent, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
     QHBoxLayout,
     QLabel,
-    QLayout,
     QMainWindow,
     QPlainTextEdit,
-    QProgressBar,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -23,113 +21,49 @@ from PySide6.QtWidgets import (
 
 import core
 
-BG = "#12170f"
-PANEL = "#1b2418"
-LINE = "#2e3a28"
-TEXT = "#e8eadf"
-MUTED = "#9aa58d"
-ACCENT = "#e0a43a"
-OK = "#8fc16b"
+LIGHT = {"bg": "#faf8f3", "text": "#24211c", "gray": "#6f6a60", "line": "#e4dfd3", "field": "#f1ede4",
+         "gold": "#e0a43a", "arrow": "#1a1405", "off": "#ecd9b3"}
+DARK = {"bg": "#171613", "text": "#ece8df", "gray": "#a09a8e", "line": "#302d27", "field": "#221f1b",
+        "gold": "#e0a43a", "arrow": "#1a1405", "off": "#5c4b2c"}
+LOGO = os.path.join(core.APP_FOLDER, "art", "icon.png")
 
-QUICK_QUESTIONS = [
-    "Power is out. What do I do first?",
-    "How do I stay warm with no heat?",
-    "How do I make water safe to drink?",
-    "What do I do in a tornado?",
-    "A blizzard is coming. How do we get ready?",
-    "How do I stop heavy bleeding?",
-    "What goes in an emergency kit?",
-    "Is food in the fridge safe after an outage?",
-]
 
-STYLE = f"""
-QMainWindow, QWidget#page {{ background: {BG}; }}
-QWidget {{ color: {TEXT}; }}
+def is_dark():
+    return QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
+
+
+def make_style(c):
+    return f"""
+QMainWindow, QWidget#page {{ background: {c['bg']}; }}
+QWidget {{ color: {c['text']}; font-size: 16px; }}
 QLabel {{ background: transparent; }}
-QFrame#top {{ background: {PANEL}; border-bottom: 1px solid {LINE}; }}
-QLabel#name {{ font-size: 13pt; font-weight: 600; }}
-QLabel#state {{ color: {MUTED}; }}
-QLabel#hello {{ font-size: 17pt; font-weight: 600; }}
-QLabel#muted, QLabel#meta {{ color: {MUTED}; }}
-QLabel#meta {{ font-size: 9pt; }}
-QFrame#ask {{ background: #2a3624; border-radius: 14px; }}
-QFrame#answer {{ background: {PANEL}; border: 1px solid {LINE}; border-radius: 14px; }}
-QFrame#card {{ background: #211f14; border-left: 4px solid {ACCENT}; border-radius: 8px; }}
-QFrame#urgent {{ background: #2a1712; border-left: 4px solid #e05a3a; border-radius: 8px; }}
-QLabel#cardTitle {{ color: {ACCENT}; font-weight: 700; }}
-QLabel#urgentTitle {{ color: #ff8a6a; font-weight: 700; }}
-QFrame#setup {{ background: {PANEL}; border: 1px solid {LINE}; border-radius: 14px; }}
-QFrame#bottom {{ background: {PANEL}; border-top: 1px solid {LINE}; }}
-QPlainTextEdit {{ background: #10140d; border: 1px solid {LINE}; border-radius: 12px; padding: 6px; font-size: 11pt; }}
-QPushButton {{ background: #232e1f; border: 1px solid {LINE}; border-radius: 10px; padding: 7px 12px; }}
-QPushButton:hover {{ border-color: {ACCENT}; }}
-QPushButton:disabled {{ color: {MUTED}; }}
-QPushButton#chip {{ border-radius: 15px; padding: 6px 12px; }}
-QPushButton#primary {{ background: {ACCENT}; color: #1a1405; border: none; font-weight: 700; padding: 9px 18px; }}
-QPushButton#primary:disabled {{ background: #6b5a35; color: #2a2210; }}
-QPushButton#link {{ background: transparent; border: none; color: {MUTED}; padding: 2px 0; text-align: left; }}
-QPushButton#link:hover {{ color: {TEXT}; }}
-QProgressBar {{ background: #10140d; border: none; border-radius: 4px; height: 8px; }}
-QProgressBar::chunk {{ background: {ACCENT}; border-radius: 4px; }}
-QScrollArea {{ border: none; background: {BG}; }}
-QScrollBar:vertical {{ background: {BG}; width: 10px; }}
-QScrollBar::handle:vertical {{ background: {LINE}; border-radius: 5px; min-height: 30px; }}
+QFrame#top {{ background: {c['bg']}; }}
+QLabel#name {{ font-size: 15px; font-weight: 700; }}
+QLabel#title {{ font-size: 24px; font-weight: 600; }}
+QLabel#gray {{ color: {c['gray']}; font-size: 14px; }}
+QLabel#tiny {{ color: {c['gray']}; font-size: 12px; }}
+QLabel#heading {{ font-size: 21px; font-weight: 700; }}
+QLabel#first {{ font-size: 19px; font-weight: 600; }}
+QLabel#subheading {{ font-size: 17px; font-weight: 600; }}
+QLabel#bold {{ font-weight: 700; }}
+QLabel#question {{ color: {c['gray']}; }}
+QFrame#rule {{ background: {c['line']}; border: none; }}
+QFrame#field {{ background: {c['field']}; border: 1px solid {c['line']}; border-radius: 14px; }}
+QPlainTextEdit {{ background: transparent; border: none; padding: 4px 2px; font-size: 16px; }}
+QPushButton#send {{ background: {c['gold']}; color: {c['arrow']}; border: none; border-radius: 10px; font-size: 18px; font-weight: 700; padding: 0; }}
+QPushButton#send:disabled {{ background: {c['off']}; }}
+QPushButton#line {{ background: transparent; border: none; color: {c['gray']}; font-size: 14px; padding: 2px 0; }}
+QPushButton#line:hover {{ color: {c['text']}; }}
+QPushButton#link {{ background: transparent; border: none; color: {c['text']}; font-size: 14px; font-weight: 600; padding: 2px 0; text-decoration: underline; }}
+QScrollArea {{ border: none; background: {c['bg']}; }}
+QScrollBar:vertical {{ background: {c['bg']}; width: 10px; }}
+QScrollBar::handle:vertical {{ background: {c['line']}; border-radius: 5px; min-height: 30px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; }}
 """
 
 
-class FlowLayout(QLayout):
-    def __init__(self, parent=None, spacing=8):
-        super().__init__(parent)
-        self.items = []
-        self.gap = spacing
-        self.setContentsMargins(0, 0, 0, 0)
-
-    def addItem(self, item):
-        self.items.append(item)
-
-    def count(self):
-        return len(self.items)
-
-    def itemAt(self, index):
-        return self.items[index] if 0 <= index < len(self.items) else None
-
-    def takeAt(self, index):
-        return self.items.pop(index) if 0 <= index < len(self.items) else None
-
-    def hasHeightForWidth(self):
-        return True
-
-    def heightForWidth(self, width):
-        return self.arrange(QRect(0, 0, width, 0), False)
-
-    def setGeometry(self, rect):
-        super().setGeometry(rect)
-        self.arrange(rect, True)
-
-    def sizeHint(self):
-        return self.minimumSize()
-
-    def minimumSize(self):
-        size = QSize()
-        for item in self.items:
-            size = size.expandedTo(item.minimumSize())
-        return size
-
-    def arrange(self, rect, place):
-        x, y, row_height = rect.x(), rect.y(), 0
-        for item in self.items:
-            hint = item.sizeHint()
-            width = min(hint.width(), rect.width())
-            if x + width > rect.right() + 1 and row_height:
-                x = rect.x()
-                y += row_height + self.gap
-                row_height = 0
-            if place:
-                item.setGeometry(QRect(QPoint(x, y), QSize(width, hint.height())))
-            x += width + self.gap
-            row_height = max(row_height, hint.height())
-        return y + row_height - rect.y()
+STEP = re.compile(r"^\d+\.\s+")
+WARNING = re.compile(r"^(never|don'?t|do not)\b", re.I)
 
 
 def text_label(text, name=None, selectable=False):
@@ -144,14 +78,69 @@ def text_label(text, name=None, selectable=False):
     return label
 
 
-def card_frame(title, text, urgent=False):
-    frame = QFrame()
-    frame.setObjectName("urgent" if urgent else "card")
+def split_card(text):
+    steps, source, other = [], "", []
+    for line in text.split("\n"):
+        line = line.strip()
+        if not line:
+            continue
+        if STEP.match(line):
+            steps.append(STEP.sub("", line))
+        elif line.startswith("Source:"):
+            source = line
+        else:
+            other.append(line)
+    return steps, source, other
+
+
+def source_name(line):
+    return line.replace("Source:", "").strip().rstrip(".")
+
+
+def logo_label(size):
+    label = QLabel()
+    ratio = QGuiApplication.primaryScreen().devicePixelRatio() if QGuiApplication.primaryScreen() else 1
+    pixmap = QPixmap(LOGO).scaled(int(size * ratio), int(size * ratio), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    pixmap.setDevicePixelRatio(ratio)
+    label.setPixmap(pixmap)
+    label.setFixedSize(size, size)
+    return label
+
+
+def box(label=""):
+    frame = QWidget()
     layout = QVBoxLayout(frame)
-    layout.setContentsMargins(14, 10, 12, 12)
-    layout.setSpacing(6)
-    layout.addWidget(text_label(title, "urgentTitle" if urgent else "cardTitle", True))
-    layout.addWidget(text_label(text, selectable=True))
+    layout.setContentsMargins(0, 0, 0, 0)
+    layout.setSpacing(10)
+    if label:
+        layout.addWidget(text_label(label, "gray"))
+    return frame, layout
+
+
+def card_frame(title, text):
+    steps, source, other = split_card(text)
+    label = "Emergency card" + (" \u00b7 " + source_name(source) if source else "") if steps else ""
+    if not steps and ": " in title:
+        label, title = title.split(": ", 1)
+        title = title[:1].upper() + title[1:]
+    frame, layout = box(label)
+    layout.addWidget(text_label(title, "heading", True))
+    if steps:
+        layout.addWidget(text_label("1. " + steps[0], "first", True))
+        for number, step in enumerate(steps[1:], 2):
+            layout.addWidget(text_label(f"{number}. {step}", "bold" if WARNING.match(step) else None, True))
+    if other:
+        layout.addWidget(text_label("\n".join(other), selectable=True))
+    return frame
+
+
+def page_frame(title, text):
+    lines = [line for line in text.split("\n") if line.strip()]
+    source = [line for line in lines if line.startswith("Source:")]
+    body = [line for line in lines if not line.startswith("Source:")]
+    frame, layout = box("Field guide" + (" \u00b7 " + source_name(source[0]) if source else ""))
+    layout.addWidget(text_label(title, "subheading", True))
+    layout.addWidget(text_label("\n".join(body), selectable=True))
     return frame
 
 
@@ -181,10 +170,22 @@ class Turn:
         self.box = QWidget()
         self.layout = QVBoxLayout(self.box)
         self.layout.setContentsMargins(0, 0, 0, 0)
-        self.layout.setSpacing(8)
+        self.layout.setSpacing(14)
+        self.layout.addWidget(text_label(question, "question", True))
+        row = QHBoxLayout()
+        row.setSpacing(14)
+        row.addWidget(logo_label(26), 0, Qt.AlignTop)
+        self.body = QVBoxLayout()
+        self.body.setSpacing(22)
+        row.addLayout(self.body, 1)
+        self.layout.addLayout(row)
         self.answer_frame = None
         self.answer_label = None
-        self.meta = None
+        self.answer_tag = None
+        self.redirect = False
+        self.card_titles = set()
+        self.cards_shown = 0
+        self.guide_shown = False
 
 
 class Window(QMainWindow):
@@ -194,6 +195,11 @@ class Window(QMainWindow):
         self.history = []
         self.busy = False
         self.downloading = False
+        self.brain_text = ""
+        self.download_text = ""
+        self.status = None
+        self.get_button = None
+        self.current = None
         self.messenger = Messenger()
         self.messenger.event.connect(self.on_event)
         self.messenger.finished.connect(self.on_finished)
@@ -202,9 +208,9 @@ class Window(QMainWindow):
         self.messenger.brain_state.connect(self.set_state)
 
         self.setWindowTitle("Prepper's Buddy")
-        self.setWindowIcon(QIcon(os.path.join(core.APP_FOLDER, "art", "icon.png")))
-        self.resize(540, 860)
-        self.setMinimumSize(380, 520)
+        self.setWindowIcon(QIcon(LOGO))
+        self.resize(560, 880)
+        self.setMinimumSize(400, 560)
 
         page = QWidget()
         page.setObjectName("page")
@@ -215,19 +221,21 @@ class Window(QMainWindow):
 
         top = QFrame()
         top.setObjectName("top")
+        top.setFixedHeight(44)
         top_layout = QHBoxLayout(top)
-        top_layout.setContentsMargins(14, 10, 14, 10)
-        logo = QLabel()
-        logo.setPixmap(QPixmap(os.path.join(core.APP_FOLDER, "art", "icon.png")).scaled(
-            30, 30, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-        top_layout.addWidget(logo)
+        top_layout.setContentsMargins(24, 0, 24, 0)
+        top_layout.addWidget(logo_label(20))
+        top_layout.addSpacing(6)
         name = QLabel("Prepper's Buddy")
         name.setObjectName("name")
         top_layout.addWidget(name)
         top_layout.addStretch(1)
-        self.state = QLabel("")
-        self.state.setObjectName("state")
-        top_layout.addWidget(self.state)
+        self.new_link = QPushButton("Start over")
+        self.new_link.setObjectName("line")
+        self.new_link.setCursor(Qt.PointingHandCursor)
+        self.new_link.clicked.connect(self.new_conversation)
+        self.new_link.hide()
+        top_layout.addWidget(self.new_link)
         outer.addWidget(top)
 
         self.scroll = QScrollArea()
@@ -236,112 +244,110 @@ class Window(QMainWindow):
         holder = QWidget()
         holder.setObjectName("page")
         self.chat = QVBoxLayout(holder)
-        self.chat.setContentsMargins(16, 16, 16, 16)
-        self.chat.setSpacing(14)
+        self.chat.setContentsMargins(24, 16, 24, 12)
+        self.chat.setSpacing(28)
         self.chat.addStretch(1)
         self.scroll.setWidget(holder)
-        self.scroll.verticalScrollBar().rangeChanged.connect(self.follow_bottom)
+        self.scroll.verticalScrollBar().rangeChanged.connect(self.show_current)
         outer.addWidget(self.scroll, 1)
 
-        bottom = QFrame()
-        bottom.setObjectName("bottom")
-        bottom_layout = QHBoxLayout(bottom)
-        bottom_layout.setContentsMargins(12, 10, 12, 12)
+        bottom = QWidget()
+        bottom.setObjectName("page")
+        bottom_layout = QVBoxLayout(bottom)
+        bottom_layout.setContentsMargins(24, 4, 24, 10)
         bottom_layout.setSpacing(8)
-        self.new_button = QPushButton("New")
-        self.new_button.setToolTip("Start a new conversation")
-        self.new_button.clicked.connect(self.new_conversation)
-        bottom_layout.addWidget(self.new_button, 0, Qt.AlignBottom)
+        pill = QFrame()
+        pill.setObjectName("field")
+        pill_layout = QHBoxLayout(pill)
+        pill_layout.setContentsMargins(14, 6, 6, 6)
+        pill_layout.setSpacing(8)
         self.box = QuestionBox()
-        self.box.setPlaceholderText("What's happening?")
-        self.box.setFixedHeight(54)
+        self.box.setPlaceholderText("Describe what's happening")
+        self.box.setFixedHeight(36)
+        self.box.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.box.send.connect(self.send_typed)
-        bottom_layout.addWidget(self.box, 1)
-        self.ask_button = QPushButton("Ask")
-        self.ask_button.setObjectName("primary")
+        pill_layout.addWidget(self.box, 1)
+        self.ask_button = QPushButton("\u2191")
+        self.ask_button.setObjectName("send")
+        self.ask_button.setToolTip("Ask")
+        self.ask_button.setAccessibleName("Ask")
+        self.ask_button.setFixedSize(36, 36)
+        self.ask_button.setCursor(Qt.PointingHandCursor)
         self.ask_button.clicked.connect(self.send_typed)
-        bottom_layout.addWidget(self.ask_button, 0, Qt.AlignBottom)
+        pill_layout.addWidget(self.ask_button, 0, Qt.AlignVCenter)
+        bottom_layout.addWidget(pill)
+        note = text_label("Covers disasters only. If someone is hurt or sick, call 911.", "tiny")
+        note.setAlignment(Qt.AlignHCenter)
+        bottom_layout.addWidget(note)
         outer.addWidget(bottom)
+        QShortcut(QKeySequence("Ctrl+N"), self, self.new_conversation)
 
         self.show_welcome()
         self.box.setFocus()
         if core.have_model():
             self.start_brain()
-        else:
-            self.set_state("Guide only")
 
-    def follow_bottom(self, low, high):
-        if self.history or self.busy:
-            self.scroll.verticalScrollBar().setValue(high)
+    def show_current(self, low=0, high=0):
+        if self.current is not None:
+            bar = self.scroll.verticalScrollBar()
+            bar.setValue(min(bar.maximum(), max(0, self.current.box.y() - 12)))
 
     def add(self, widget):
         self.chat.insertWidget(self.chat.count() - 1, widget)
 
     def clear_chat(self):
+        self.status = None
+        self.get_button = None
         while self.chat.count() > 1:
             item = self.chat.takeAt(0)
             if item.widget():
+                item.widget().hide()
                 item.widget().deleteLater()
 
+    def status_text(self):
+        if self.brain_text:
+            return self.brain_text
+        if self.downloading or self.download_text:
+            return self.download_text or "Downloading Buddy AI..."
+        if core.have_model():
+            return "Works offline"
+        return "Works offline. Buddy AI (1.1 GB) can write answers for your situation."
+
     def show_welcome(self):
+        self.chat.insertStretch(0, 1)
         welcome = QWidget()
         layout = QVBoxLayout(welcome)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(10)
-        layout.addWidget(text_label("What's going on?", "hello"))
-        layout.addWidget(text_label(
-            "Ask about storms, power outages, cold, water, food, first aid or getting ready. "
-            "Answers come from a field guide written from Ready.gov, FEMA, the National Weather Service, "
-            "the CDC and the Red Cross, and work with no internet.", "muted"))
-        chips = QWidget()
-        flow = FlowLayout(chips)
-        for question in QUICK_QUESTIONS:
-            chip = QPushButton(question)
-            chip.setObjectName("chip")
-            chip.setCursor(Qt.PointingHandCursor)
-            chip.clicked.connect(lambda checked=False, q=question: self.ask(q))
-            flow.addWidget(chip)
-        layout.addWidget(chips)
+        layout.addWidget(logo_label(72), 0, Qt.AlignHCenter)
+        layout.addSpacing(8)
+        title = text_label("What's happening?", "title")
+        title.setAlignment(Qt.AlignHCenter)
+        layout.addWidget(title)
+        self.status = text_label(self.status_text(), "gray")
+        self.status.setAlignment(Qt.AlignHCenter)
+        layout.addWidget(self.status)
         if not core.have_model():
-            layout.addWidget(self.setup_panel())
-        layout.addWidget(text_label(
-            "In an emergency call 911 if you can. Prepper's Buddy is not a doctor and can be wrong.", "meta"))
+            self.get_button = QPushButton("Get Buddy AI")
+            self.get_button.setObjectName("link")
+            self.get_button.setCursor(Qt.PointingHandCursor)
+            self.get_button.setEnabled(not self.downloading)
+            self.get_button.clicked.connect(self.start_download)
+            layout.addWidget(self.get_button, 0, Qt.AlignHCenter)
         self.add(welcome)
 
-    def setup_panel(self):
-        panel = QFrame()
-        panel.setObjectName("setup")
-        layout = QVBoxLayout(panel)
-        layout.setContentsMargins(16, 14, 16, 14)
-        layout.setSpacing(8)
-        layout.addWidget(text_label("Get Buddy AI", "cardTitle"))
-        layout.addWidget(text_label(
-            "Buddy AI writes answers for your exact situation. It's a one-time 1.1 GB download, "
-            "then it runs on this computer with no internet. Until then, answers come straight from the guide.",
-            "muted"))
-        self.progress_bar = QProgressBar()
-        self.progress_bar.setTextVisible(False)
-        self.progress_bar.setRange(0, 1000)
-        self.progress_bar.hide()
-        layout.addWidget(self.progress_bar)
-        self.progress_text = text_label("", "meta")
-        self.progress_text.hide()
-        layout.addWidget(self.progress_text)
-        self.download_button = QPushButton("Download Buddy AI")
-        self.download_button.setObjectName("primary")
-        self.download_button.clicked.connect(self.start_download)
-        layout.addWidget(self.download_button, 0, Qt.AlignLeft)
-        return panel
+    def refresh_status(self):
+        if self.status:
+            self.status.setText(self.status_text())
+        if self.get_button:
+            self.get_button.setVisible(not core.have_model() and not self.downloading)
 
     def start_download(self):
         if self.downloading:
             return
         self.downloading = True
-        self.download_button.setEnabled(False)
-        self.download_button.setText("Downloading...")
-        self.progress_bar.show()
-        self.progress_text.show()
-        self.progress_text.setText("Starting...")
+        self.download_text = "Downloading Buddy AI..."
+        self.refresh_status()
 
         def work():
             try:
@@ -353,20 +359,17 @@ class Window(QMainWindow):
         threading.Thread(target=work, daemon=True).start()
 
     def on_progress(self, done_mb, total_mb):
-        if total_mb:
-            self.progress_bar.setValue(int(1000 * done_mb / total_mb))
-        self.progress_text.setText(f"{done_mb} of {total_mb} MB")
+        self.download_text = f"Downloading Buddy AI: {done_mb} of {total_mb} MB"
+        self.refresh_status()
 
     def on_downloaded(self, error):
         self.downloading = False
         if error:
-            self.progress_text.setText(error + " Check the internet connection and try again. It picks up where it stopped.")
-            self.download_button.setEnabled(True)
-            self.download_button.setText("Try again")
+            self.download_text = error + " Check the internet connection and tap Get Buddy AI again. It picks up where it stopped."
+            self.refresh_status()
             return
-        self.progress_bar.setValue(1000)
-        self.progress_text.setText("Done. Buddy AI is on this computer now and works offline.")
-        self.download_button.hide()
+        self.download_text = ""
+        self.refresh_status()
         self.start_brain()
 
     def start_brain(self):
@@ -378,19 +381,21 @@ class Window(QMainWindow):
                 self.messenger.brain_state.emit("Buddy AI ready")
             else:
                 reason = brain.error if brain else ""
-                self.messenger.brain_state.emit("Guide only" + (f" ({reason})" if reason else ""))
+                self.messenger.brain_state.emit("Buddy AI couldn't start" + (f" ({reason})" if reason else ""))
 
         threading.Thread(target=work, daemon=True).start()
 
     def set_state(self, text):
-        self.state.setText(text)
-        self.state.setStyleSheet(f"color: {OK};" if text == "Buddy AI ready" else "")
+        self.brain_text = text
+        self.refresh_status()
 
     def new_conversation(self):
         if self.busy:
             return
         self.history = []
+        self.current = None
         self.clear_chat()
+        self.new_link.hide()
         self.show_welcome()
         self.box.setFocus()
 
@@ -405,27 +410,17 @@ class Window(QMainWindow):
             return
         self.busy = True
         self.ask_button.setEnabled(False)
-        self.new_button.setEnabled(False)
+        if not self.history:
+            self.clear_chat()
+        self.new_link.show()
 
         turn = Turn(question)
-        bubble_row = QHBoxLayout()
-        bubble_row.addStretch(1)
-        bubble = QFrame()
-        bubble.setObjectName("ask")
-        bubble_layout = QVBoxLayout(bubble)
-        bubble_layout.setContentsMargins(13, 9, 13, 9)
-        question_label = text_label(question, selectable=True)
-        question_label.setMinimumWidth(min(question_label.fontMetrics().horizontalAdvance(question) + 6, 340))
-        bubble_layout.addWidget(question_label)
-        bubble.setMaximumWidth(420)
-        bubble_row.addWidget(bubble)
-        turn.layout.addLayout(bubble_row)
         self.add(turn.box)
+        self.current = turn
 
         use_ai = self.assistant.brain is not None and self.assistant.brain.ready
         if use_ai:
             self.answer_box(turn).setText("Thinking...")
-        turn.started = time.time()
         turn.use_ai = use_ai
         history = [{"q": t["q"], "a": t["a"], "card": t["card"]} for t in self.history[-3:]]
 
@@ -441,27 +436,51 @@ class Window(QMainWindow):
 
     def answer_box(self, turn):
         if not turn.answer_frame:
-            turn.answer_frame = QFrame()
-            turn.answer_frame.setObjectName("answer")
-            layout = QVBoxLayout(turn.answer_frame)
-            layout.setContentsMargins(14, 11, 14, 11)
+            turn.answer_frame, layout = box()
+            turn.answer_tag = text_label("Buddy AI \u00b7 checked against the field guide", "gray")
+            turn.answer_tag.hide()
+            layout.addWidget(turn.answer_tag)
             turn.answer_label = text_label("", selectable=True)
             layout.addWidget(turn.answer_label)
-            turn.layout.addWidget(turn.answer_frame)
+            turn.body.addWidget(turn.answer_frame)
         return turn.answer_label
 
     def on_event(self, turn, kind, data):
         if kind == "card":
-            turn.card = data["title"]
-            frame = card_frame(data["title"], data["text"], urgent=True)
-            turn.layout.insertWidget(1, frame)
+            turn.card = turn.card or data["title"]
+            turn.card_titles.add(data["title"])
+            turn.redirect = turn.redirect or data["kind"] in ("redirect", "refuse")
+            turn.body.insertWidget(turn.cards_shown, card_frame(data["title"], data["text"]))
+            turn.cards_shown += 1
             if data["kind"] == "refuse" and turn.answer_frame:
                 turn.answer_frame.hide()
+        elif kind == "math":
+            turn.body.insertWidget(turn.cards_shown, card_frame(data["label"] + ": " + data["title"], data["text"]))
+            turn.cards_shown += 1
         elif kind == "sources":
             turn.sources = data
-        elif kind == "tok":
-            turn.answer += data
-            self.answer_box(turn).setText(turn.answer.replace("**", "").strip())
+        elif kind == "status":
+            self.answer_box(turn).setText(data)
+        elif kind == "answer":
+            turn.answer = data
+            self.answer_box(turn).setText(data)
+            turn.answer_tag.show()
+        elif kind == "notice":
+            if turn.answer_frame:
+                turn.answer_frame.hide()
+            frame, layout = box()
+            layout.addWidget(text_label(data.get("title") or "Not in the guide", "heading"))
+            layout.addWidget(text_label(data["text"], selectable=True))
+            turn.body.addWidget(frame)
+        elif kind == "guide":
+            if turn.answer_frame and not turn.answer:
+                turn.answer_frame.hide()
+            if data["title"] in turn.card_titles or turn.guide_shown:
+                return
+            if data["label"] != core.GUIDE_LABEL:
+                turn.body.addWidget(text_label(data["label"], "gray"))
+            turn.body.addWidget(page_frame(data["title"], data["text"]))
+            turn.guide_shown = True
         elif kind == "done":
             turn.done = data
         elif kind == "error":
@@ -470,54 +489,37 @@ class Window(QMainWindow):
     def on_finished(self, turn):
         done = getattr(turn, "done", {}) or {}
         sources = getattr(turn, "sources", []) or []
-        mode = done.get("mode")
 
-        if mode == "search" and not turn.card and sources:
-            if turn.answer_frame:
-                turn.answer_frame.hide()
-            turn.layout.addWidget(card_frame("Field guide: " + sources[0]["t"], sources[0]["x"]))
-        elif turn.answer_frame and not turn.answer.strip():
-            if mode == "card":
-                turn.answer_frame.hide()
-            else:
-                turn.answer_label.setText("Buddy AI had nothing to add that the guide backs up. The guide pages are below.")
-
-        seconds = done.get("ms", 0) / 1000
+        if turn.answer_frame and not turn.answer.strip():
+            turn.answer_frame.hide()
         if getattr(turn, "error", None):
-            line = "Something went wrong while answering. The guide pages are below."
-        elif mode == "card":
-            line = "Emergency steps from the field guide. Tell me more and I'll help with what's next."
-        elif mode == "search":
-            line = "From the field guide" + ("" if core.have_model() else " (Buddy AI not downloaded yet)")
-        else:
-            line = f"Buddy AI, checked against the guide · {seconds:.1f} s"
-        turn.meta = text_label(line, "meta")
-        turn.layout.addWidget(turn.meta)
+            turn.body.addWidget(text_label("Something went wrong while answering.", "gray"))
 
         if sources:
-            toggle = QPushButton(f"Show sources ({len(sources)})")
-            toggle.setObjectName("link")
+            count = len(sources)
+            toggle = QPushButton(f"From {count} field guide page{'s' if count != 1 else ''}. Show them")
+            toggle.setObjectName("line")
             toggle.setCursor(Qt.PointingHandCursor)
             source_box = QWidget()
             source_layout = QVBoxLayout(source_box)
             source_layout.setContentsMargins(0, 0, 0, 0)
-            source_layout.setSpacing(8)
+            source_layout.setSpacing(22)
             for source in sources:
-                source_layout.addWidget(card_frame("Field guide: " + source["t"], source["x"]))
+                source_layout.addWidget(page_frame(source["t"], source["x"]))
             source_box.hide()
 
-            def flip(checked=False, box=source_box, button=toggle, count=len(sources)):
-                box.setVisible(not box.isVisible())
-                button.setText(("Hide" if box.isVisible() else "Show") + f" sources ({count})")
+            def flip(checked=False, frame=source_box, button=toggle):
+                frame.setVisible(not frame.isVisible())
+                button.setText(button.text().replace("Show them", "Hide them") if frame.isVisible()
+                               else button.text().replace("Hide them", "Show them"))
 
             toggle.clicked.connect(flip)
-            turn.layout.addWidget(toggle, 0, Qt.AlignLeft)
-            turn.layout.addWidget(source_box)
+            turn.body.addWidget(toggle, 0, Qt.AlignLeft)
+            turn.body.addWidget(source_box)
 
         self.history.append({"q": turn.question, "a": turn.answer, "card": done.get("card") or turn.card})
         self.busy = False
         self.ask_button.setEnabled(True)
-        self.new_button.setEnabled(True)
         if self.assistant.brain and not self.assistant.brain.ready and core.have_model():
             self.start_brain()
         self.box.setFocus()
@@ -539,9 +541,10 @@ def main():
     app.setApplicationName("Prepper's Buddy")
     app.setDesktopFileName("preppers-buddy")
     font = QFont("Segoe UI" if sys.platform == "win32" else app.font().family())
-    font.setPointSize(11)
+    font.setPixelSize(16)
     app.setFont(font)
-    app.setStyleSheet(STYLE)
+    app.setStyleSheet(make_style(DARK if is_dark() else LIGHT))
+    app.styleHints().colorSchemeChanged.connect(lambda scheme: app.setStyleSheet(make_style(DARK if is_dark() else LIGHT)))
     window = Window(core.Assistant())
     window.show()
     sys.exit(app.exec())
